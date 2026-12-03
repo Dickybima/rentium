@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rentium — MCP Agent Network</title>
+  <meta name="description" content="Rentium is an MCP agent network and AI agent marketplace. Swarm Radar alerts you when traders pile into one token; Rug Scanner scores every contract for risk." />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="grid-bg" aria-hidden="true"></div>
+
+  <!-- NAV -->
+  <header class="nav">
+    <div class="container nav__inner">
+      <a href="#" class="brand">
+        <img src="assets/logo.svg" alt="" width="28" height="28" />
+        <span>rentium</span>
+      </a>
+      <nav class="nav__links" id="navLinks">
+        <a href="#features">Features</a>
+        <a href="#radar">Swarm Radar</a>
+        <a href="#scanner">Rug Scanner</a>
+        <a href="#marketplace">Marketplace</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav__cta">
+        <a href="#" class="btn btn--ghost">Docs</a>
+        <a href="#quickstart" class="btn btn--primary">Get started</a>
+        <button class="nav__toggle" id="navToggle" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TICKER -->
+  <div class="ticker" aria-label="Live network activity">
+    <div class="ticker__track" id="ticker"></div>
+  </div>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero container">
+      <div class="hero__copy">
+        <span class="pill"><span class="dot"></span> MCP Agent Network · v1.0 live</span>
+        <h1>Stop chasing the crowd.<br /><span class="grad">See the swarm first.</span></h1>
+        <p class="lead">
+          Rentium is an MCP agent network and AI agent marketplace for on-chain traders.
+          Plug it into Claude, Cursor or your own terminal — get swarm alerts the moment
+          wallets pile into one token, and a rug risk score before you ape.
+        </p>
+        <div class="install">
+          <span class="install__prompt">$</span>
+          <code id="installCmd">npx rentium@latest init</code>
+          <button class="install__copy" data-copy="npx rentium@latest init">copy</button>
+        </div>
+        <div class="hero__actions">
+          <a href="#quickstart" class="btn btn--primary btn--lg">Connect via MCP →</a>
+          <a href="#marketplace" class="btn btn--ghost btn--lg">Browse agents</a>
+        </div>
+        <ul class="hero__stats">
+          <li><strong data-count="1284">0</strong><span>agents online</span></li>
+          <li><strong data-count="48210">0</strong><span>tokens scanned / day</span></li>
+          <li><strong data-count="312">0</strong><span>rugs flagged this week</span></li>
+        </ul>
+      </div>
+
+      <div class="terminal" id="terminal">
+        <div class="terminal__bar">
+          <span></span><span></span><span></span>
+          <em>rentium — zsh</em>
+        </div>
+        <pre class="terminal__body" id="termBody"></pre>
+      </div>
+    </section>
+
+    <!-- LOGOS / WORKS WITH -->
+    <section class="works container">
+      <p>Works with any MCP client</p>
+      <div class="works__row">
+        <span>Claude Desktop</span><span>Claude Code</span><span>Cursor</span><span>Windsurf</span><span>VS Code</span><span>Any CLI</span>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features" class="section container">
+      <div class="section__head">
+        <span class="kicker">// features</span>
+        <h2>One network. Every signal.</h2>
+        <p>Agents run 24/7 across chains and stream what matters straight into your AI assistant.</p>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <div class="card__icon">◎</div>
+          <h3>Swarm Radar</h3>
+          <p>Alerts when traders pile into one token. Tracks wallet clusters, smart money and buy velocity in real time.</p>
+          <code>rentium radar --chain sol</code>
+        </article>
+        <article class="card">
+          <div class="card__icon">⚠</div>
+          <h3>Rug Scanner</h3>
+          <p>Every contract gets a 0–100 risk score: mint authority, LP locks, holder concentration, honeypot checks.</p>
+          <code>rentium scan &lt;address&gt;</code>
+        </article>
+        <article class="card">
+          <div class="card__icon">⇄</div>
+          <h3>MCP Agent Network</h3>
+          <p>Expose every agent as an MCP tool. Your assistant calls them like functions — no glue code.</p>
+          <code>rentium mcp serve</code>
+        </article>
+        <article class="card">
+          <div class="card__icon">▦</div>
+          <h3>Agent Marketplace</h3>
+          <p>Rent specialised agents by the call, or publish your own and earn every time someone uses it.</p>
+          <code>rentium market list</code>
+        </article>
+        <article class="card">
+          <div class="card__icon">⚡</div>
+          <h3>Instant alerts</h3>
+          <p>Push to Telegram, Discord, webhook or straight into your terminal. Sub-second from block to alert.</p>
+          <code>rentium alerts add tg</code>
+        </article>
+        <article class="card">
+          <div class="card__icon">⌘</div>
+          <h3>Terminal-native</h3>
+          <p>Built for keyboards. Pipe JSON, script with it, run it headless on a server. GUI optional.</p>
+          <code>rentium radar --json | jq</code>
+        </article>
+      </div>
+    </section>
+
+    <!-- SWARM RADAR -->
+    <section id="radar" class="section container split">
+      <div class="split__copy">
+        <span class="kicker">// swarm radar</span>
+        <h2>Know when the herd is moving.</h2>
+        <p>Swarm Radar watches thousands of wallets and fires an alert the moment buyers converge on a single token — before it trends on the timeline.</p>
+        <ul class="checks">
+          <li>Wallet-cluster detection across Solana, Base &amp; Ethereum</li>
+          <li>Smart-money weighting — whales and proven traders count more</li>
+          <li>Swarm score with buy velocity &amp; unique-wallet growth</li>
+          <li>Custom thresholds per token, chain or watchlist</li>
+        </ul>
+      </div>
+      <div class="radar-panel">
+        <div class="radar">
+          <div class="radar__sweep"></div>
+          <div class="radar__ring r1"></div><div class="radar__ring r2"></div><div class="radar__ring r3"></div>
+          <div id="blips"></div>
+        </div>
+        <div class="feed">
+          <div class="feed__head"><span class="dot"></span> live swarm alerts</div>
+          <ul id="feed"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- RUG SCANNER -->
+    <section id="scanner" class="section container split split--rev">
+      <div class="split__copy">
+        <span class="kicker">// rug scanner</span>
+        <h2>A risk score before you ape.</h2>
+        <p>Paste any contract. Rentium's scanner agents check the token, liquidity and holders and return a single risk score from 0 (safe) to 100 (rug).</p>
+        <form class="scan-form" id="scanForm">
+          <input id="scanInput" placeholder="Paste token address…" spellcheck="false" autocomplete="off" />
+          <button class="btn btn--primary" type="submit">Scan</button>
+        </form>
+        <p class="hint">Demo only — results are simulated.</p>
+      </div>
+      <div class="scan-card" id="scanCard">
+        <div class="scan-card__top">
+          <div>
+            <div class="muted">token</div>
+            <div class="scan-card__token" id="scanToken">$PEPEX</div>
+          </div>
+          <div class="gauge">
+            <svg viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="50" class="gauge__bg" />
+              <circle cx="60" cy="60" r="50" class="gauge__fg" id="gaugeFg" />
+            </svg>
+            <div class="gauge__val"><strong id="scanScore">82</strong><span>/100</span></div>
+          </div>
+        </div>
+        <div class="scan-card__verdict" id="scanVerdict">HIGH RISK</div>
+        <ul class="risk-list" id="riskList"></ul>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="section container">
+      <div class="section__head">
+        <span class="kicker">// how it works</span>
+        <h2>From install to first alert in 60 seconds.</h2>
+      </div>
+      <ol class="steps">
+        <li><span>01</span><h3>Install</h3><p>One command. Node 18+ or the standalone binary.</p><code>npx rentium@latest init</code></li>
+        <li><span>02</span><h3>Connect</h3><p>Add Rentium to your MCP client config, or use the CLI directly.</p><code>rentium mcp install claude</code></li>
+        <li><span>03</span><h3>Pick agents</h3><p>Enable Swarm Radar, Rug Scanner, or rent more from the marketplace.</p><code>rentium agents enable radar scan</code></li>
+        <li><span>04</span><h3>Get alpha</h3><p>Ask your assistant, or let alerts come to you.</p><code>"is $XYZ safe and who's buying?"</code></li>
+      </ol>
+    </section>
+
+    <!-- MARKETPLACE -->
+    <section id="marketplace" class="section container">
+      <div class="section__head">
+        <span class="kicker">// agent marketplace</span>
+        <h2>Rent an agent. Or build one and get paid.</h2>
+        <p>Every agent is an MCP tool. Pay per call, stake to run your own, earn from every request.</p>
+      </div>
+      <div class="filters" id="filters">
+        <button class="chip is-active" data-f="all">All</button>
+        <button class="chip" data-f="signals">Signals</button>
+        <button class="chip" data-f="security">Security</button>
+        <button class="chip" data-f="analytics">Analytics</button>
+        <button class="chip" data-f="execution">Execution</button>
+      </div>
+      <div class="market" id="market"></div>
+      <div class="center"><a href="#" class="btn btn--ghost">Publish your agent →</a></div>
+    </section>
+
+    <!-- QUICKSTART -->
+    <section id="quickstart" class="section container split">
+      <div class="split__copy">
+        <span class="kicker">// quickstart</span>
+        <h2>Drop it into your MCP config.</h2>
+        <p>Rentium speaks the Model Context Protocol. Add one block to your client and every agent shows up as a tool your AI can call.</p>
+        <div class="tabs" id="tabs">
+          <button class="tab is-active" data-t="claude">Claude</button>
+          <button class="tab" data-t="cursor">Cursor</button>
+          <button class="tab" data-t="cli">CLI</button>
+        </div>
+      </div>
+      <div class="code">
+        <div class="code__bar"><span id="codeFile">claude_desktop_config.json</span><button class="install__copy" id="codeCopy">copy</button></div>
+        <pre id="codeBody"></pre>
+      </div>
+    </section>
+
+    <!-- PRICING -->
+    <section id="pricing" class="section container">
+      <div class="section__head">
+        <span class="kicker">// pricing</span>
+        <h2>Start free. Scale with the swarm.</h2>
+      </div>
+      <div class="pricing">
+        <div class="plan">
+          <h3>Scout</h3>
+          <div class="price">$0<span>/mo</span></div>
+          <ul>
+            <li>50 rug scans / day</li>
+            <li>Swarm Radar — 1 chain, 5 min delay</li>
+            <li>MCP server access</li>
+            <li>Community support</li>
+          </ul>
+          <a href="#quickstart" class="btn btn--ghost">Start free</a>
+        </div>
+        <div class="plan plan--hot">
+          <span class="plan__tag">most popular</span>
+          <h3>Trader</h3>
+          <div class="price">$29<span>/mo</span></div>
+          <ul>
+            <li>Unlimited rug scans</li>
+            <li>Real-time Swarm Radar — all chains</li>
+            <li>Telegram / Discord / webhook alerts</li>
+            <li>10 marketplace agents included</li>
+          </ul>
+          <a href="#quickstart" class="btn btn--primary">Go Trader</a>
+        </div>
+        <div class="plan">
+          <h3>Builder</h3>
+          <div class="price">$99<span>/mo</span></div>
+          <ul>
+            <li>Everything in Trader</li>
+            <li>Publish &amp; monetise agents</li>
+            <li>Priority RPC + raw data streams</li>
+            <li>API &amp; team seats</li>
+          </ul>
+          <a href="#" class="btn btn--ghost">Contact us</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section container faq">
+      <div class="section__head">
+        <span class="kicker">// faq</span>
+        <h2>Questions</h2>
+      </div>
+      <details><summary>What is MCP?</summary><p>The Model Context Protocol is an open standard that lets AI assistants call external tools. Rentium exposes every agent as an MCP tool, so Claude, Cursor and others can use them directly.</p></details>
+      <details><summary>How does Swarm Radar detect a swarm?</summary><p>It tracks wallet clusters and buy flow per token. When unique buyers, buy velocity and smart-money participation cross your threshold inside a short window, it fires an alert.</p></details>
+      <details><summary>How is the rug risk score calculated?</summary><p>The scanner weighs mint/freeze authority, LP lock and burn status, top-holder concentration, dev wallet history, honeypot simulation and contract similarity to known rugs, then normalises to 0–100.</p></details>
+      <details><summary>Can I publish my own agent?</summary><p>Yes. Wrap your logic as an MCP tool, register it with <code>rentium market publish</code>, set a price per call and earn whenever someone rents it.</p></details>
+      <details><summary>Is this financial advice?</summary><p>No. Rentium provides data and risk signals. Always do your own research — a low risk score is not a guarantee.</p></details>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta container">
+      <img src="assets/logo.svg" alt="" width="72" height="72" />
+      <h2>Join the network.</h2>
+      <div class="install install--center">
+        <span class="install__prompt">$</span>
+        <code>npx rentium@latest init</code>
+        <button class="install__copy" data-copy="npx rentium@latest init">copy</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <a href="#" class="brand"><img src="assets/logo.svg" alt="" width="24" height="24" /><span>rentium</span></a>
+      <nav>
+        <a href="#">Docs</a><a href="#">GitHub</a><a href="#">X / Twitter</a><a href="#">Telegram</a><a href="#">Discord</a>
+      </nav>
+      <p class="muted">© 2026 Rentium. Not financial advice.</p>
+    </div>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>
