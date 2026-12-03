@@ -9,7 +9,7 @@
   const fmt = (n, d = 0) => Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d });
   const compact = (n) => Number(n || 0).toLocaleString("en-US", { notation: "compact", maximumFractionDigits: 2 });
   const ago = (s) => (s < 60 ? `${s}s ago` : s < 3600 ? `${Math.round(s / 60)}m ago` : `${(s / 3600).toFixed(1)}h ago`);
-  const ORIGIN = location.origin.startsWith("http") ? location.origin : "https://rentium-gamma.vercel.app";
+  const ORIGIN = location.origin.startsWith("http") ? location.origin : "https://www.rentium.network";
   const MCP_URL = ORIGIN + "/api/mcp";
   const EXPLORER = "https://elysium.kinetiq.xyz/explorer";
   const PAGE = document.body.dataset.page || "home";

@@ -44,20 +44,20 @@
 
     <h2>MCP server</h2>
     <p>Endpoint (Streamable HTTP, stateless JSON-RPC over POST):</p>
-    <pre><code data-mcp-url>https://rentium-gamma.vercel.app/api/mcp</code></pre>
+    <pre><code data-mcp-url>https://www.rentium.network/api/mcp</code></pre>
     <h3>Claude</h3>
     <p>Settings → Connectors → Add custom connector, and paste the URL. In Claude Code:</p>
-    <pre><code>claude mcp add --transport http rentium <span data-mcp-url>https://rentium-gamma.vercel.app/api/mcp</span></code></pre>
+    <pre><code>claude mcp add --transport http rentium <span data-mcp-url>https://www.rentium.network/api/mcp</span></code></pre>
     <h3>Cursor / VS Code / Windsurf</h3>
     <pre><code>{
   "mcpServers": {
-    "rentium": { "url": "<span data-mcp-url>https://rentium-gamma.vercel.app/api/mcp</span>" }
+    "rentium": { "url": "<span data-mcp-url>https://www.rentium.network/api/mcp</span>" }
   }
 }</code></pre>
     <h3>Clients that only speak stdio</h3>
     <pre><code>{
   "mcpServers": {
-    "rentium": { "command": "npx", "args": ["-y", "mcp-remote", "<span data-mcp-url>https://rentium-gamma.vercel.app/api/mcp</span>"] }
+    "rentium": { "command": "npx", "args": ["-y", "mcp-remote", "<span data-mcp-url>https://www.rentium.network/api/mcp</span>"] }
   }
 }</code></pre>
 
@@ -69,10 +69,10 @@
 
     <h2>REST API</h2>
     <h3>GET /api/radar</h3>
-    <pre><code>curl "https://rentium-gamma.vercel.app/api/radar?minutes=15&amp;minWallets=8&amp;limit=15"</code></pre>
+    <pre><code>curl "https://www.rentium.network/api/radar?minutes=15&amp;minWallets=8&amp;limit=15"</code></pre>
     <p>Returns the window (blocks, block time), the HYPE price in USD, totals (token swaps, active tokens, swarms) and <code>tokens[]</code> with <code>swarmScore</code>, <code>isSwarm</code>, <code>uniqueBuyers</code>, <code>buys</code>, <code>sells</code>, <code>buyRatio</code>, <code>acceleration</code>, buy/sell volume in HYPE and the pools. Cached for 20 seconds.</p>
     <h3>GET /api/scan?address=0x…</h3>
-    <pre><code>curl "https://rentium-gamma.vercel.app/api/scan?address=0xYourToken"</code></pre>
+    <pre><code>curl "https://www.rentium.network/api/scan?address=0xYourToken"</code></pre>
     <p>Returns <code>riskScore</code>, <code>riskLevel</code> (LOW ≤ 30, MEDIUM ≤ 60, HIGH), <code>flags[]</code> and <code>checks</code>: owner, proxy, owner powers, pools, liquidity, LP burned, holder concentration, honeypot simulation and token age. Cached for 5 minutes. Errors: 400 bad address, 404 no contract, 422 not an ERC-20 token.</p>
 
     <h2>How the scores work</h2>

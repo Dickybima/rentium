@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // rentium: terminal client for the Rentium API (no dependencies).
-const BASE = (process.env.RENTIUM_URL || "https://rentium-gamma.vercel.app").replace(/\/$/, "");
+const BASE = (process.env.RENTIUM_URL || "https://www.rentium.network").replace(/\/$/, "");
 const [cmd, ...rest] = process.argv.slice(2);
 const flags = {};
 const args = [];
