@@ -97,11 +97,11 @@
         <article class="card">
           <h3>Swarm Radar</h3>
           <p>Alerts when traders pile into one token. Tracks wallet clusters, smart money and buy velocity in real time.</p>
-          <code>rentium radar --chain sol</code>
+          <code>rentium radar --chain elysium</code>
         </article>
         <article class="card">
           <h3>Rug Scanner</h3>
-          <p>Every contract gets a 0–100 risk score: mint authority, LP locks, holder concentration, honeypot checks.</p>
+          <p>Every contract gets a 0–100 risk score: owner privileges, LP locks, holder concentration, honeypot checks.</p>
           <code>rentium scan &lt;address&gt;</code>
         </article>
         <article class="card">
@@ -134,7 +134,7 @@
         <h2>Know when the herd is moving.</h2>
         <p>Swarm Radar watches thousands of wallets and fires an alert the moment buyers converge on a single token — before it trends on the timeline.</p>
         <ul class="checks">
-          <li>Wallet-cluster detection across Solana, Base &amp; Ethereum</li>
+          <li>Wallet-cluster detection across every network Rentium indexes</li>
           <li>Smart-money weighting — whales and proven traders count more</li>
           <li>Swarm score with buy velocity &amp; unique-wallet growth</li>
           <li>Custom thresholds per token, chain or watchlist</li>
@@ -286,7 +286,7 @@
       </div>
       <details><summary>What is MCP?</summary><p>The Model Context Protocol is an open standard that lets AI assistants call external tools. Rentium exposes every agent as an MCP tool, so Claude, Cursor and others can use them directly.</p></details>
       <details><summary>How does Swarm Radar detect a swarm?</summary><p>It tracks wallet clusters and buy flow per token. When unique buyers, buy velocity and smart-money participation cross your threshold inside a short window, it fires an alert.</p></details>
-      <details><summary>How is the rug risk score calculated?</summary><p>The scanner weighs mint/freeze authority, LP lock and burn status, top-holder concentration, dev wallet history, honeypot simulation and contract similarity to known rugs, then normalises to 0–100.</p></details>
+      <details><summary>How is the rug risk score calculated?</summary><p>The scanner weighs ownership and mint privileges, LP lock and burn status, top-holder concentration, dev wallet history, honeypot simulation and contract similarity to known rugs, then normalises to 0–100.</p></details>
       <details><summary>Can I publish my own agent?</summary><p>Yes. Wrap your logic as an MCP tool, register it with <code>rentium market publish</code>, set a price per call and earn whenever someone rents it.</p></details>
       <details><summary>Is this financial advice?</summary><p>No. Rentium provides data and risk signals. Always do your own research — a low risk score is not a guarantee.</p></details>
     </section>

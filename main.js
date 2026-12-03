@@ -5,7 +5,8 @@
   const rand = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
   const pick = (arr) => arr[rand(0, arr.length - 1)];
   const TOKENS = ["$PEPEX", "$WIFHAT", "$GROK2", "$MOODENG", "$BONKZ", "$AIXBT", "$FWOG", "$SPX", "$GIGA", "$CHILL", "$NEIRO", "$ZEREBRO"];
-  const CHAINS = ["SOL", "BASE", "ETH"];
+  // Elysium is the primary network: it is listed first and weighted most heavily.
+  const CHAINS = ["ELYSIUM", "ELYSIUM", "ELYSIUM", "ELYSIUM", "ELYSIUM", "ETH", "BASE"];
 
   /* ---------- nav ---------- */
   $("#navToggle").addEventListener("click", () => $("#navLinks").classList.toggle("is-open"));
@@ -49,9 +50,9 @@
   /* ---------- terminal typing demo ---------- */
   const term = $("#termBody");
   const script = [
-    { cmd: "rentium radar --chain sol --min-wallets 50" },
+    { cmd: "rentium radar --chain elysium --min-wallets 50" },
     { out: '<span class="t-mut">- connecting to MCP agent network… </span><span class="t-ok">1,284 agents</span>' },
-    { out: '<span class="t-mut">- watching 18,402 wallets on solana</span>' },
+    { out: '<span class="t-mut">- watching 18,402 wallets on elysium</span>' },
     { out: "" },
     { out: '<span class="t-acc">SWARM DETECTED</span>  <b>$MOODENG</b>' },
     { out: '  wallets    <span class="t-cy">212</span> in 4m   <span class="t-mut">(+640%)</span>' },
@@ -60,7 +61,7 @@
     { out: "" },
     { cmd: "rentium scan $MOODENG" },
     { out: '<span class="t-mut">- running 6 scanner agents…</span>' },
-    { out: '  mint authority   <span class="t-ok">revoked</span>' },
+    { out: '  ownership        <span class="t-ok">renounced</span>' },
     { out: '  LP status        <span class="t-ok">burned 100%</span>' },
     { out: '  top 10 holders   <span class="t-warn">31.4%</span>' },
     { out: '  honeypot sim     <span class="t-ok">sell ok</span>' },
@@ -127,8 +128,8 @@
 
   /* ---------- rug scanner ---------- */
   const CHECKS = [
-    ["Mint authority", ["revoked", "good"], ["active", "bad"]],
-    ["Freeze authority", ["revoked", "good"], ["active", "bad"]],
+    ["Contract ownership", ["renounced", "good"], ["owner active", "bad"]],
+    ["Mint function", ["none", "good"], ["owner can mint", "bad"]],
     ["LP lock / burn", ["burned 100%", "good"], ["unlocked", "bad"]],
     ["Top 10 holders", ["18.2%", "good"], ["64.9%", "bad"]],
     ["Dev wallet history", ["clean", "good"], ["3 prior rugs", "bad"]],
@@ -174,7 +175,7 @@
     { n: "Sniper Exec", by: "fastblock", c: "execution", d: "MEV-protected entries the second a swarm triggers.", p: "0.010" },
     { n: "Narrative Pulse", by: "sentim.ai", c: "analytics", d: "Scores X/Telegram chatter per token and narrative.", p: "0.002" },
     { n: "Honeypot Sim", by: "rentium", c: "security", d: "Simulates buy + sell on a fork to catch traps.", p: "0.001" },
-    { n: "Dev Doxxer", by: "trace.sol", c: "security", d: "Links deployer wallets to their past launches.", p: "0.005" },
+    { n: "Dev Doxxer", by: "tracelabs", c: "security", d: "Links deployer wallets to their past launches.", p: "0.005" },
     { n: "Exit Planner", by: "tpbot", c: "execution", d: "Auto take-profit ladders driven by swarm decay.", p: "0.006" },
   ];
   function renderMarket(f) {
@@ -185,7 +186,7 @@
           <div><div class="agent__name">${a.n}</div><div class="agent__by">by @${a.by} · ${rand(120, 9800).toLocaleString("en-US")} calls/day</div></div>
         </div>
         <p>${a.d}</p>
-        <div class="agent__meta"><span class="tag">#${a.c}</span><span class="agent__price">${a.p} SOL <small>/ call</small></span></div>
+        <div class="agent__meta"><span class="tag">#${a.c}</span><span class="agent__price">${a.p} LAVA <small>/ call</small></span></div>
       </article>`).join("");
   }
   renderMarket("all");
@@ -207,7 +208,7 @@
     },
     cli: {
       file: "terminal",
-      raw: `# install & log in\nnpx rentium@latest init\n\n# watch for swarms on Solana\nrentium radar --chain sol --min-wallets 50\n\n# score a token\nrentium scan 7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU\n\n# rent an agent from the marketplace\nrentium market rent whale-tracker`,
+      raw: `# install & log in\nnpx rentium@latest init\n\n# watch for swarms\nrentium radar --chain elysium --min-wallets 50\n\n# score a token\nrentium scan 0x9f3c1a7e2b4d8c6f05e1a3b7d9c2e4f6a8b0c1d2\n\n# rent an agent from the marketplace\nrentium market rent whale-tracker`,
     },
   };
   function highlight(src) {
