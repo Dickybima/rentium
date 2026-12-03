@@ -13,6 +13,8 @@ Two questions decide most on-chain trades:
 **Who is actually buying right now?**
 **Is this contract safe to touch?**
 
+![](article/01-problem.png)
+
 Rentium answers both, live from the chain, in seconds. And it plugs straight into the AI assistant you already use.
 
 ## What is Rentium?
@@ -29,6 +31,8 @@ One whale can fake volume. Forty different wallets buying the same token in fift
 
 Swarm Radar reads every DEX swap on the network and ranks tokens by how many **distinct wallets** are buying, not by raw volume. Each token gets a 0–100 swarm score built from three signals:
 
+![](article/03-swarm-score.png)
+
 - **Breadth (50%)**: how many unique wallets bought
 - **Buy pressure (30%)**: what share of swaps are buys
 - **Acceleration (20%)**: is buying speeding up in the latest part of the window
@@ -37,9 +41,13 @@ A token is flagged as a **SWARM** when enough unique wallets pile in and buys cl
 
 You choose the window (5, 15, 30 or 60 minutes) and how many wallets count as a swarm. The data refreshes every 20 seconds.
 
+![](article/02-swarm-radar.png)
+
 ## Agent 2: Rug Scanner
 
 Paste any token contract. In 10–30 seconds you get a full on-chain report and a risk score from 0 (no red flags) to 100 (rug).
+
+![](article/04-rug-scanner.png)
 
 What it checks:
 
@@ -50,6 +58,8 @@ What it checks:
 - **Sell simulation**: Rentium takes a real holder and simulates a transfer and a sell into the pool. If the sell fails, that's a honeypot.
 
 Every red flag adds points, and every point is explained. No black box.
+
+![](article/05-rug-checks.png)
 
 ## Use it from your AI assistant
 
@@ -64,6 +74,8 @@ This is where it gets fun. Connect Rentium once, then just ask:
 > "Scan these three tokens and rank them from safest to riskiest."
 
 Your assistant picks the right agent, calls it, and explains the result in plain language.
+
+![](article/06-ask-your-ai.png)
 
 Works with Claude, Claude Code, Cursor, VS Code, Windsurf and any MCP client.
 
@@ -86,6 +98,8 @@ curl https://www.rentium.network/api/scan?address=0x…
    - Cursor / VS Code: add the URL to your MCP config
 3. Ask your first question
 
+![](article/07-connect.png)
+
 ## What's next
 
 The agent marketplace grows from here. Coming soon:
@@ -93,6 +107,8 @@ The agent marketplace grows from here. Coming soon:
 - **Whale Tracker**: follow the largest wallets and their entries as they happen
 - **Holder X-Ray**: map holder clusters and wallets funded from the same source
 - **Exit Planner**: take-profit levels driven by swarm decay
+
+![](article/08-whats-next.png)
 
 New agents appear in your assistant automatically. No reconnect needed.
 
