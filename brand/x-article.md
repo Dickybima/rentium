@@ -1,6 +1,6 @@
 # Rentium: Spot the swarm. Skip the rug. Stay ahead.
 
-Cover image: brand/rentium-x-header@2x.png
+Cover image: brand/rentium-x-article-cover.png
 
 ---
 
