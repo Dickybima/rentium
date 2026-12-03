@@ -286,3 +286,106 @@ h2 { font-size: clamp(30px, 4vw, 46px); line-height: 1.08; letter-spacing: -.035
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* =========================================================
+   COLOR LAYER — colour lives in backgrounds, borders, glows
+   and graphics. All text stays white / grey.
+   ========================================================= */
+:root {
+  --c1: #7c5cff;   /* violet */
+  --c2: #22d3ee;   /* cyan */
+  --c3: #f472b6;   /* pink */
+  --ok-c: #10b981;
+  --warn-c: #f59e0b;
+  --bad-c: #f43f5e;
+  --grad: linear-gradient(135deg, var(--c1), var(--c2));
+  --grad-3: linear-gradient(135deg, var(--c1), var(--c3) 50%, var(--c2));
+}
+
+/* aurora behind the page */
+body::before {
+  content: ""; position: fixed; inset: -20% -10% auto -10%; height: 110vh; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(40% 50% at 18% 20%, rgba(124,92,255,.35), transparent 70%),
+    radial-gradient(35% 45% at 82% 12%, rgba(34,211,238,.25), transparent 70%),
+    radial-gradient(30% 40% at 55% 55%, rgba(244,114,182,.14), transparent 70%);
+  filter: blur(40px);
+  animation: aurora 18s ease-in-out infinite alternate;
+}
+@keyframes aurora { to { transform: translate3d(0, 4%, 0) scale(1.08); } }
+.grid-bg {
+  background-image:
+    linear-gradient(rgba(124,92,255,.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34,211,238,.10) 1px, transparent 1px);
+}
+.nav { background: rgba(8,6,20,.6); border-bottom-color: rgba(124,92,255,.25); }
+
+/* buttons: coloured fill, white label */
+.btn--primary { background: var(--grad); color: #fff; box-shadow: 0 8px 30px -10px rgba(124,92,255,.7); }
+.btn--primary:hover { background: var(--grad-3); color: #fff; box-shadow: 0 10px 40px -8px rgba(124,92,255,.9); }
+.btn--ghost:hover { border-color: var(--c2); box-shadow: 0 0 0 1px rgba(34,211,238,.3) inset; }
+
+/* small accents */
+.ticker { background: linear-gradient(90deg, rgba(124,92,255,.12), rgba(34,211,238,.08)); border-bottom-color: rgba(124,92,255,.2); }
+.ticker__track span::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--c2); margin-right: 8px; vertical-align: 1px; box-shadow: 0 0 8px var(--c2); }
+.ticker__track span:has(i)::before { background: var(--bad-c); box-shadow: 0 0 8px var(--bad-c); }
+.pill { border-color: rgba(124,92,255,.4); background: rgba(124,92,255,.1); }
+.install { border-color: rgba(124,92,255,.35); box-shadow: 0 0 40px -18px rgba(34,211,238,.6); }
+.cursor { background: var(--c2); }
+.checks li::before { background: var(--grad); }
+.plan li::before { background: var(--c2); }
+.kicker::before { content: ""; display: inline-block; width: 18px; height: 2px; background: var(--grad); margin-right: 8px; vertical-align: 4px; }
+.scan-form input:focus { border-color: var(--c1); box-shadow: 0 0 0 3px rgba(124,92,255,.25); }
+.chip.is-active, .chip:hover, .tab.is-active { background: var(--grad); color: #fff; border-color: transparent; }
+
+/* terminal + code glow */
+.terminal { border-color: rgba(124,92,255,.35); box-shadow: 0 40px 120px -30px rgba(124,92,255,.55), 0 0 80px -40px rgba(34,211,238,.6); }
+.terminal__bar span:nth-child(1) { background: #f43f5e; }
+.terminal__bar span:nth-child(2) { background: #f59e0b; }
+.terminal__bar span:nth-child(3) { background: #10b981; }
+.code { border-color: rgba(34,211,238,.3); box-shadow: 0 30px 80px -40px rgba(34,211,238,.5); }
+
+/* feature cards: coloured top line + glow on hover */
+.cards { background: rgba(124,92,255,.18); border-color: rgba(124,92,255,.25); }
+.card { position: relative; background: rgba(5,5,5,.92); }
+.card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--grad-3); opacity: .35; transition: opacity .25s; }
+.card:hover { background: rgba(20,14,40,.95); }
+.card:hover::before { opacity: 1; }
+
+/* radar */
+.radar { background: radial-gradient(circle, rgba(34,211,238,.14), rgba(124,92,255,.06) 60%, transparent 72%); border-color: rgba(34,211,238,.4); }
+.radar__ring { border-color: rgba(34,211,238,.2); }
+.radar::before, .radar::after { background: rgba(34,211,238,.2); }
+.radar__sweep { background: conic-gradient(from 0deg, rgba(34,211,238,.55), rgba(124,92,255,.15) 40deg, transparent 70deg); }
+.blip { background: var(--c2); box-shadow: 0 0 12px var(--c2); }
+.blip--hot { background: var(--c3); box-shadow: 0 0 16px var(--c3); }
+.radar-panel, .scan-card { border-color: rgba(124,92,255,.3); background: linear-gradient(160deg, rgba(124,92,255,.1), rgba(17,17,19,.95) 45%); }
+.feed li { border-left: 2px solid var(--c2); padding-left: 10px; }
+
+/* rug scanner: gauge + verdict colour by risk, text stays white */
+.gauge__bg { stroke: rgba(255,255,255,.08); }
+.gauge__fg { filter: drop-shadow(0 0 6px rgba(124,92,255,.6)); }
+.scan-card__verdict { border: 0; color: #fff; }
+
+/* steps */
+.steps li { border-color: rgba(124,92,255,.2); background: linear-gradient(180deg, rgba(124,92,255,.08), var(--bg-2)); }
+.steps li:hover { border-color: rgba(34,211,238,.45); }
+
+/* marketplace */
+.agent { border-color: rgba(124,92,255,.18); }
+.agent:hover { border-color: rgba(34,211,238,.45); box-shadow: 0 20px 50px -30px rgba(124,92,255,.8); }
+.agent__ava { background: linear-gradient(135deg, hsl(var(--h, 260) 80% 60%), hsl(calc(var(--h, 260) + 60) 85% 55%)); color: #fff; }
+
+/* pricing */
+.plan { border-color: rgba(124,92,255,.2); }
+.plan--hot { border: 1px solid transparent; background: linear-gradient(var(--bg-2), var(--bg-2)) padding-box, var(--grad-3) border-box; box-shadow: 0 0 80px -25px rgba(124,92,255,.8); }
+.plan__tag { background: var(--grad); color: #fff; }
+
+/* faq + cta + footer */
+.faq details[open] { border-top-color: var(--c1); }
+.cta { position: relative; }
+.cta::before { content: ""; position: absolute; left: 50%; top: 50%; width: 520px; height: 320px; max-width: 100%; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(124,92,255,.35), rgba(34,211,238,.12), transparent); filter: blur(30px); z-index: -1; }
+.cta img { filter: drop-shadow(0 0 30px rgba(124,92,255,.8)); }
+.footer { border-top-color: rgba(124,92,255,.25); }
+
+@media (prefers-reduced-motion: reduce) { body::before { animation: none; } }

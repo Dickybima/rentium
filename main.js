@@ -147,12 +147,13 @@
     $("#riskList").innerHTML = items;
     $("#scanScore").textContent = score;
     const fg = $("#gaugeFg");
-    const color = "var(--text)";
+    const color = score > 65 ? "var(--bad-c)" : score > 35 ? "var(--warn-c)" : "var(--ok-c)";
     fg.style.stroke = color;
     fg.style.strokeDashoffset = 314.16 * (1 - score / 100);
     const v = $("#scanVerdict");
     v.textContent = score > 65 ? "HIGH RISK" : score > 35 ? "MEDIUM RISK" : "LOW RISK";
-    v.style.color = color;
+    v.style.color = "var(--text)";
+    v.style.background = color;
   }
   $("#scanToken").textContent = "$PEPEX";
   setTimeout(() => renderScan(""), 300);
@@ -179,10 +180,10 @@
     { n: "Exit Planner", by: "tpbot", c: "execution", d: "Auto take-profit ladders driven by swarm decay.", p: "0.006" },
   ];
   function renderMarket(f) {
-    $("#market").innerHTML = AGENTS.filter((a) => f === "all" || a.c === f).map((a) => `
+    $("#market").innerHTML = AGENTS.filter((a) => f === "all" || a.c === f).map((a, i) => `
       <article class="agent">
         <div class="agent__top">
-          <div class="agent__ava">${a.n.split(" ").map((w) => w[0]).join("")}</div>
+          <div class="agent__ava" style="--h:${(i * 47) % 360}">${a.n.split(" ").map((w) => w[0]).join("")}</div>
           <div><div class="agent__name">${a.n}</div><div class="agent__by">by @${a.by} · ${rand(120, 9800).toLocaleString("en-US")} calls/day</div></div>
         </div>
         <p>${a.d}</p>
