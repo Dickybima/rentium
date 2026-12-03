@@ -644,3 +644,4 @@ body::before { content: ""; position: fixed; inset: -20% -10% auto; height: 70vh
 .hero__copy, .terminal { min-width: 0; }
 .kicker::before { margin-right: 26px; }
 .install--center { max-width: min(460px, 100%); }
+.hero__title .outline { padding-bottom: .12em; } .hero__title .outline::after { bottom: 0; }
