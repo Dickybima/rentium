@@ -234,7 +234,6 @@ h2 { font-size: clamp(30px, 4vw, 46px); line-height: 1.08; letter-spacing: -.035
 .agent { border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-2); padding: 22px; display: flex; flex-direction: column; gap: 12px; transition: .2s; }
 .agent:hover { border-color: var(--line-2); transform: translateY(-2px); }
 .agent__top { display: flex; align-items: center; gap: 12px; }
-.agent__ava { background: var(--text); width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font-family: var(--mono); font-weight: 700; color: #000; flex-shrink: 0; }
 .agent__name { font-weight: 600; }
 .agent__by { font-family: var(--mono); font-size: 11px; color: var(--muted); }
 .agent p { color: var(--muted); font-size: 14px; flex: 1; }
@@ -358,7 +357,6 @@ h2 { font-size: clamp(30px, 4vw, 46px); line-height: 1.08; letter-spacing: -.035
 /* marketplace */
 .agent { border-color: rgba(124,92,255,.18); }
 .agent:hover { border-color: rgba(34,211,238,.45); box-shadow: 0 20px 50px -30px rgba(124,92,255,.8); }
-.agent__ava { background: linear-gradient(135deg, hsl(var(--h, 260) 80% 60%), hsl(calc(var(--h, 260) + 60) 85% 55%)); color: #fff; }
 
 /* pricing */
 .plan { border-color: rgba(124,92,255,.2); }

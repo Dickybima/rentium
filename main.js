@@ -180,10 +180,9 @@
     { n: "Exit Planner", by: "tpbot", c: "execution", d: "Auto take-profit ladders driven by swarm decay.", p: "0.006" },
   ];
   function renderMarket(f) {
-    $("#market").innerHTML = AGENTS.filter((a) => f === "all" || a.c === f).map((a, i) => `
+    $("#market").innerHTML = AGENTS.filter((a) => f === "all" || a.c === f).map((a) => `
       <article class="agent">
         <div class="agent__top">
-          <div class="agent__ava" style="--h:${(i * 47) % 360}">${a.n.split(" ").map((w) => w[0]).join("")}</div>
           <div><div class="agent__name">${a.n}</div><div class="agent__by">by @${a.by} · ${rand(120, 9800).toLocaleString("en-US")} calls/day</div></div>
         </div>
         <p>${a.d}</p>
