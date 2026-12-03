@@ -1,5 +1,5 @@
 :root {
-  --bg: #050505;
+  --bg: #000000;
   --bg-2: #0c0c0d;
   --panel: #111113;
   --line: #1f1f23;
@@ -302,23 +302,7 @@ h2 { font-size: clamp(30px, 4vw, 46px); line-height: 1.08; letter-spacing: -.035
   --grad-3: linear-gradient(135deg, var(--c1), var(--c3) 50%, var(--c2));
 }
 
-/* aurora behind the page */
-body::before {
-  content: ""; position: fixed; inset: -20% -10% auto -10%; height: 110vh; z-index: -2; pointer-events: none;
-  background:
-    radial-gradient(40% 50% at 18% 20%, rgba(124,92,255,.35), transparent 70%),
-    radial-gradient(35% 45% at 82% 12%, rgba(34,211,238,.25), transparent 70%),
-    radial-gradient(30% 40% at 55% 55%, rgba(244,114,182,.14), transparent 70%);
-  filter: blur(40px);
-  animation: aurora 18s ease-in-out infinite alternate;
-}
-@keyframes aurora { to { transform: translate3d(0, 4%, 0) scale(1.08); } }
-.grid-bg {
-  background-image:
-    linear-gradient(rgba(124,92,255,.14) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(34,211,238,.10) 1px, transparent 1px);
-}
-.nav { background: rgba(8,6,20,.6); border-bottom-color: rgba(124,92,255,.25); }
+.nav { background: rgba(0,0,0,.72); }
 
 /* buttons: coloured fill, white label */
 .btn--primary { background: var(--grad); color: #fff; box-shadow: 0 8px 30px -10px rgba(124,92,255,.7); }
@@ -384,11 +368,9 @@ body::before {
 /* faq + cta + footer */
 .faq details[open] { border-top-color: var(--c1); }
 .cta { position: relative; }
-.cta::before { content: ""; position: absolute; left: 50%; top: 50%; width: 520px; height: 320px; max-width: 100%; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(124,92,255,.35), rgba(34,211,238,.12), transparent); filter: blur(30px); z-index: -1; }
 .cta img { filter: drop-shadow(0 0 30px rgba(124,92,255,.8)); }
 .footer { border-top-color: rgba(124,92,255,.25); }
 
-@media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
 
 /* hero headline: three short beats, the last one in white outline */
 .hero__title { font-size: clamp(40px, 5vw, 72px); line-height: 1; letter-spacing: -.05em; }
