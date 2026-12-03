@@ -32,7 +32,7 @@
       <div class="nav__cta">
         <a href="#" class="btn btn--ghost">Docs</a>
         <a href="#quickstart" class="btn btn--primary">Get started</a>
-        <button class="nav__toggle" id="navToggle" aria-label="Menu">☰</button>
+        <button class="nav__toggle" id="navToggle" aria-label="Menu"><span></span><span></span><span></span></button>
       </div>
     </div>
   </header>
@@ -46,8 +46,8 @@
     <!-- HERO -->
     <section class="hero container">
       <div class="hero__copy">
-        <span class="pill"><span class="dot"></span> MCP Agent Network · v1.0 live</span>
-        <h1>Stop chasing the crowd.<br /><span class="grad">See the swarm first.</span></h1>
+        <span class="pill">MCP Agent Network · v1.0 live</span>
+        <h1>Stop chasing the crowd.<br /><span>See the swarm first.</span></h1>
         <p class="lead">
           Rentium is an MCP agent network and AI agent marketplace for on-chain traders.
           Plug it into Claude, Cursor or your own terminal — get swarm alerts the moment
@@ -59,7 +59,7 @@
           <button class="install__copy" data-copy="npx rentium@latest init">copy</button>
         </div>
         <div class="hero__actions">
-          <a href="#quickstart" class="btn btn--primary btn--lg">Connect via MCP →</a>
+          <a href="#quickstart" class="btn btn--primary btn--lg">Connect via MCP</a>
           <a href="#marketplace" class="btn btn--ghost btn--lg">Browse agents</a>
         </div>
         <ul class="hero__stats">
@@ -95,37 +95,31 @@
       </div>
       <div class="cards">
         <article class="card">
-          <div class="card__icon">◎</div>
           <h3>Swarm Radar</h3>
           <p>Alerts when traders pile into one token. Tracks wallet clusters, smart money and buy velocity in real time.</p>
           <code>rentium radar --chain sol</code>
         </article>
         <article class="card">
-          <div class="card__icon">⚠</div>
           <h3>Rug Scanner</h3>
           <p>Every contract gets a 0–100 risk score: mint authority, LP locks, holder concentration, honeypot checks.</p>
           <code>rentium scan &lt;address&gt;</code>
         </article>
         <article class="card">
-          <div class="card__icon">⇄</div>
           <h3>MCP Agent Network</h3>
           <p>Expose every agent as an MCP tool. Your assistant calls them like functions — no glue code.</p>
           <code>rentium mcp serve</code>
         </article>
         <article class="card">
-          <div class="card__icon">▦</div>
           <h3>Agent Marketplace</h3>
           <p>Rent specialised agents by the call, or publish your own and earn every time someone uses it.</p>
           <code>rentium market list</code>
         </article>
         <article class="card">
-          <div class="card__icon">⚡</div>
           <h3>Instant alerts</h3>
           <p>Push to Telegram, Discord, webhook or straight into your terminal. Sub-second from block to alert.</p>
           <code>rentium alerts add tg</code>
         </article>
         <article class="card">
-          <div class="card__icon">⌘</div>
           <h3>Terminal-native</h3>
           <p>Built for keyboards. Pipe JSON, script with it, run it headless on a server. GUI optional.</p>
           <code>rentium radar --json | jq</code>
@@ -153,7 +147,7 @@
           <div id="blips"></div>
         </div>
         <div class="feed">
-          <div class="feed__head"><span class="dot"></span> live swarm alerts</div>
+          <div class="feed__head">live swarm alerts</div>
           <ul id="feed"></ul>
         </div>
       </div>
@@ -219,7 +213,7 @@
         <button class="chip" data-f="execution">Execution</button>
       </div>
       <div class="market" id="market"></div>
-      <div class="center"><a href="#" class="btn btn--ghost">Publish your agent →</a></div>
+      <div class="center"><a href="#" class="btn btn--ghost">Publish your agent</a></div>
     </section>
 
     <!-- QUICKSTART -->

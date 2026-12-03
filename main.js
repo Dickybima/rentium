@@ -24,8 +24,8 @@
   const tickerItems = Array.from({ length: 14 }, () => {
     const t = pick(TOKENS);
     return Math.random() > 0.35
-      ? `<span><b>◎ SWARM</b> ${t} <em>· ${rand(40, 420)} wallets / ${rand(2, 9)}m · ${pick(CHAINS)}</em></span>`
-      : `<span><i>⚠ RUG ${rand(78, 99)}/100</i> ${t} <em>· LP unlocked · ${pick(CHAINS)}</em></span>`;
+      ? `<span><b>SWARM</b> ${t} <em>· ${rand(40, 420)} wallets / ${rand(2, 9)}m · ${pick(CHAINS)}</em></span>`
+      : `<span><i>RUG ${rand(78, 99)}/100</i> ${t} <em>· LP unlocked · ${pick(CHAINS)}</em></span>`;
   }).join("");
   $("#ticker").innerHTML = tickerItems + tickerItems;
 
@@ -50,16 +50,16 @@
   const term = $("#termBody");
   const script = [
     { cmd: "rentium radar --chain sol --min-wallets 50" },
-    { out: '<span class="t-mut">› connecting to MCP agent network… </span><span class="t-ok">✓ 1,284 agents</span>' },
-    { out: '<span class="t-mut">› watching 18,402 wallets on solana</span>' },
+    { out: '<span class="t-mut">- connecting to MCP agent network… </span><span class="t-ok">1,284 agents</span>' },
+    { out: '<span class="t-mut">- watching 18,402 wallets on solana</span>' },
     { out: "" },
-    { out: '<span class="t-acc">◎ SWARM DETECTED</span>  <b>$MOODENG</b>' },
+    { out: '<span class="t-acc">SWARM DETECTED</span>  <b>$MOODENG</b>' },
     { out: '  wallets    <span class="t-cy">212</span> in 4m   <span class="t-mut">(+640%)</span>' },
     { out: '  smart $    <span class="t-cy">17</span> proven traders' },
-    { out: '  swarm      <span class="t-acc">██████████░░ 86</span>' },
+    { out: '  swarm      <span class="t-acc">86/100</span>' },
     { out: "" },
     { cmd: "rentium scan $MOODENG" },
-    { out: '<span class="t-mut">› running 6 scanner agents…</span>' },
+    { out: '<span class="t-mut">- running 6 scanner agents…</span>' },
     { out: '  mint authority   <span class="t-ok">revoked</span>' },
     { out: '  LP status        <span class="t-ok">burned 100%</span>' },
     { out: '  top 10 holders   <span class="t-warn">31.4%</span>' },
@@ -67,7 +67,7 @@
     { out: '  <b>risk score</b>       <span class="t-ok">18/100 · LOW</span>' },
     { out: "" },
     { cmd: "rentium alerts add telegram" },
-    { out: '<span class="t-ok">✓ alerts → @you on telegram</span>' },
+    { out: '<span class="t-ok">alerts enabled: telegram @you</span>' },
   ];
 
   async function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
@@ -77,7 +77,7 @@
       for (const line of script) {
         if (line.cmd) {
           const row = document.createElement("div");
-          row.innerHTML = '<span class="t-acc">❯</span> <span class="typed"></span><span class="cursor"></span>';
+          row.innerHTML = '<span class="t-acc">$</span> <span class="typed"></span><span class="cursor"></span>';
           term.appendChild(row);
           const typed = $(".typed", row);
           for (const ch of line.cmd) { typed.textContent += ch; await sleep(rand(22, 55)); }
@@ -93,7 +93,7 @@
         while (term.scrollHeight > term.clientHeight && term.firstChild) term.firstChild.remove();
       }
       const end = document.createElement("div");
-      end.innerHTML = '<span class="t-acc">❯</span> <span class="cursor"></span>';
+      end.innerHTML = '<span class="t-acc">$</span> <span class="cursor"></span>';
       term.appendChild(end);
       await sleep(4000);
     }
@@ -118,7 +118,7 @@
   function pushFeed(token) {
     const li = document.createElement("li");
     const w = rand(60, 480), s = rand(70, 98);
-    li.innerHTML = `<b>◎ ${token}</b> <span class="${s > 90 ? "hot" : ""}">swarm ${s}</span><small>${w} wallets · ${rand(2, 9)}m · ${pick(CHAINS)}</small>`;
+    li.innerHTML = `<b>${token}</b> <span class="${s > 90 ? "hot" : ""}">swarm ${s}</span><small>${w} wallets · ${rand(2, 9)}m · ${pick(CHAINS)}</small>`;
     feed.prepend(li);
     while (feed.children.length > 8) feed.lastChild.remove();
   }
@@ -146,13 +146,12 @@
     $("#riskList").innerHTML = items;
     $("#scanScore").textContent = score;
     const fg = $("#gaugeFg");
-    const color = score > 65 ? "var(--danger)" : score > 35 ? "var(--warn)" : "var(--ok)";
+    const color = "var(--text)";
     fg.style.stroke = color;
     fg.style.strokeDashoffset = 314.16 * (1 - score / 100);
     const v = $("#scanVerdict");
     v.textContent = score > 65 ? "HIGH RISK" : score > 35 ? "MEDIUM RISK" : "LOW RISK";
     v.style.color = color;
-    v.style.background = score > 65 ? "rgba(255,77,94,.12)" : score > 35 ? "rgba(255,178,61,.12)" : "rgba(61,255,154,.12)";
   }
   $("#scanToken").textContent = "$PEPEX";
   setTimeout(() => renderScan(""), 300);
@@ -168,21 +167,21 @@
 
   /* ---------- marketplace ---------- */
   const AGENTS = [
-    { n: "Swarm Radar", by: "rentium", c: "signals", d: "Real-time alerts when wallet clusters converge on a token.", p: "0.002", col: "#c6ff3d" },
-    { n: "Rug Scanner", by: "rentium", c: "security", d: "0–100 risk score from 12 on-chain checks per contract.", p: "0.001", col: "#ff4d5e" },
-    { n: "Whale Tracker", by: "0xdeep", c: "signals", d: "Follows top PnL wallets and mirrors their entries.", p: "0.004", col: "#5cf2ff" },
-    { n: "Holder X-Ray", by: "chainlab", c: "analytics", d: "Bubble-maps holder clusters and hidden dev wallets.", p: "0.003", col: "#b18cff" },
-    { n: "Sniper Exec", by: "fastblock", c: "execution", d: "MEV-protected entries the second a swarm triggers.", p: "0.010", col: "#ffb23d" },
-    { n: "Narrative Pulse", by: "sentim.ai", c: "analytics", d: "Scores X/Telegram chatter per token and narrative.", p: "0.002", col: "#3dff9a" },
-    { n: "Honeypot Sim", by: "rentium", c: "security", d: "Simulates buy + sell on a fork to catch traps.", p: "0.001", col: "#ff7ab6" },
-    { n: "Dev Doxxer", by: "trace.sol", c: "security", d: "Links deployer wallets to their past launches.", p: "0.005", col: "#ff4d5e" },
-    { n: "Exit Planner", by: "tpbot", c: "execution", d: "Auto take-profit ladders driven by swarm decay.", p: "0.006", col: "#ffb23d" },
+    { n: "Swarm Radar", by: "rentium", c: "signals", d: "Real-time alerts when wallet clusters converge on a token.", p: "0.002" },
+    { n: "Rug Scanner", by: "rentium", c: "security", d: "0–100 risk score from 12 on-chain checks per contract.", p: "0.001" },
+    { n: "Whale Tracker", by: "0xdeep", c: "signals", d: "Follows top PnL wallets and mirrors their entries.", p: "0.004" },
+    { n: "Holder X-Ray", by: "chainlab", c: "analytics", d: "Bubble-maps holder clusters and hidden dev wallets.", p: "0.003" },
+    { n: "Sniper Exec", by: "fastblock", c: "execution", d: "MEV-protected entries the second a swarm triggers.", p: "0.010" },
+    { n: "Narrative Pulse", by: "sentim.ai", c: "analytics", d: "Scores X/Telegram chatter per token and narrative.", p: "0.002" },
+    { n: "Honeypot Sim", by: "rentium", c: "security", d: "Simulates buy + sell on a fork to catch traps.", p: "0.001" },
+    { n: "Dev Doxxer", by: "trace.sol", c: "security", d: "Links deployer wallets to their past launches.", p: "0.005" },
+    { n: "Exit Planner", by: "tpbot", c: "execution", d: "Auto take-profit ladders driven by swarm decay.", p: "0.006" },
   ];
   function renderMarket(f) {
     $("#market").innerHTML = AGENTS.filter((a) => f === "all" || a.c === f).map((a) => `
       <article class="agent">
         <div class="agent__top">
-          <div class="agent__ava" style="background:${a.col}">${a.n.split(" ").map((w) => w[0]).join("")}</div>
+          <div class="agent__ava">${a.n.split(" ").map((w) => w[0]).join("")}</div>
           <div><div class="agent__name">${a.n}</div><div class="agent__by">by @${a.by} · ${rand(120, 9800).toLocaleString("en-US")} calls/day</div></div>
         </div>
         <p>${a.d}</p>
