@@ -169,7 +169,10 @@
     const fg = $("#gaugeFg");
     const color = score === null ? "var(--line-2)" : score > 60 ? "var(--bad-c)" : score > 30 ? "var(--warn-c)" : "var(--ok-c)";
     fg.style.stroke = color;
-    fg.style.strokeDashoffset = 314.16 * (1 - (score ?? 0) / 100);
+    // keep a visible arc even at 0 so a clean token doesn't look like a failed load
+    fg.style.strokeDashoffset = 314.16 * (1 - (score === null ? 0 : Math.max(score, 3)) / 100);
+    $(".gauge").style.setProperty("--gauge-tint", score === null ? "transparent" : color);
+    $("#scanScore").style.color = score === null ? "" : color;
     return color;
   }
   let scanSeq = 0;

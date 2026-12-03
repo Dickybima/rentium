@@ -417,3 +417,5 @@ a.blip { animation: blipIn .5s ease-out forwards; }
 .docs h3 { margin-top: 22px; font-size: 16px; }
 .docs code { font-family: var(--mono); }
 .feed__status { white-space: nowrap; font-size: 10px; }
+.gauge { --gauge-tint: transparent; }
+.gauge::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; border: 9px solid var(--gauge-tint); opacity: .18; transition: border-color .4s; }
