@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Get started — Rentium</title>
+  <meta name="description" content="Connect Rentium to Claude, Cursor, VS Code or any MCP client in under a minute." />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="connect">
+  <div class="grid-bg" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="container nav__inner">
+      <a href="index.html" class="brand">
+        <img src="assets/logo.svg" alt="" width="28" height="28" />
+        <span>rentium</span>
+      </a>
+      <nav class="nav__links" id="navLinks">
+        <a href="features.html">Features</a>
+        <a href="radar.html">Swarm Radar</a>
+        <a href="scanner.html">Rug Scanner</a>
+        <a href="marketplace.html">Marketplace</a>
+        <a href="faq.html">FAQ</a>
+      </nav>
+      <div class="nav__cta">
+        <a href="docs.html" class="btn btn--ghost">Docs</a>
+        <a href="connect.html" class="btn btn--primary">Get started</a>
+        <button class="nav__toggle" id="navToggle" aria-label="Menu"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="ticker" aria-label="Live network activity">
+    <div class="ticker__track" id="ticker"></div>
+  </div>
+
+  <main>
+    <section class="page-head container">
+      <span class="kicker">// get started</span>
+      <h1>Connect in under a minute.</h1>
+      <p class="lead">Rentium speaks the Model Context Protocol over HTTP. Add one URL to your client and every live agent shows up as a tool your AI can call. No account, no API key.</p>
+      <div class="install">
+          <span class="install__prompt">MCP</span>
+          <code data-mcp-url>https://rentium-gamma.vercel.app/api/mcp</code>
+          <button class="install__copy" data-copy-mcp>copy</button>
+        </div>
+    </section>
+
+    <section class="section section--tight container split">
+      <div class="split__copy">
+        <h2>Pick your client.</h2>
+        <p>Copy the snippet for your setup. Clients that only support local (stdio) servers can use the mcp-remote bridge.</p>
+        <div class="tabs" id="tabs">
+          <button class="tab is-active" data-t="claude">Claude</button>
+          <button class="tab" data-t="cursor">Cursor</button>
+          <button class="tab" data-t="vscode">VS Code</button>
+          <button class="tab" data-t="desktop">stdio bridge</button>
+          <button class="tab" data-t="api">REST API</button>
+        </div>
+      </div>
+      <div class="code">
+        <div class="code__bar"><span id="codeFile"></span><button class="install__copy" id="codeCopy">copy</button></div>
+        <pre id="codeBody"></pre>
+      </div>
+    </section>
+
+    <section class="section section--tight container split split--rev">
+      <div class="split__copy">
+        <h2>Test the connection.</h2>
+        <p>Sends a real <code>initialize</code> and <code>tools/list</code> request to the MCP server from your browser and shows what your client will see.</p>
+        <button class="btn btn--primary" id="mcpTest" type="button">Run test</button>
+      </div>
+      <div class="code">
+        <div class="code__bar"><span>MCP response</span></div>
+        <pre id="mcpOut"><span class="c"># press "Run test"</span></pre>
+      </div>
+    </section>
+
+    <section class="section container">
+      <div class="section__head">
+        <span class="kicker">// try asking</span>
+        <h2>Prompts that work well.</h2>
+      </div>
+      <div class="cards">
+        <article class="card"><h3>What's hot</h3><p>"Which tokens are the most wallets buying in the last 15 minutes?"</p><code>swarm_radar</code></article>
+        <article class="card"><h3>Is it safe?</h3><p>"Scan 0x… for rug risk and explain every red flag."</p><code>scan_token</code></article>
+        <article class="card"><h3>Both</h3><p>"Find the top swarm right now and check if it's a honeypot."</p><code>swarm_radar → scan_token</code></article>
+        <article class="card"><h3>Tighter filter</h3><p>"Show swarms with at least 20 unique buyers in the last 30 minutes."</p><code>minutes, minWallets</code></article>
+        <article class="card"><h3>Compare</h3><p>"Scan these three tokens and rank them from safest to riskiest."</p><code>scan_token ×3</code></article>
+        <article class="card"><h3>Holders</h3><p>"Who are the top holders of 0x… and how concentrated is it?"</p><code>scan_token</code></article>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__grid">
+      <div>
+        <a href="index.html" class="brand"><img src="assets/logo.svg" alt="" width="24" height="24" /><span>rentium</span></a>
+        <p class="muted footer__tag">MCP agent network for on-chain traders.</p>
+      </div>
+      <nav>
+        <h4>Product</h4>
+        <a href="radar.html">Swarm Radar</a><a href="scanner.html">Rug Scanner</a><a href="marketplace.html">Marketplace</a><a href="features.html">Features</a>
+      </nav>
+      <nav>
+        <h4>Developers</h4>
+        <a href="connect.html">Get started</a><a href="docs.html">Docs</a><a href="faq.html">FAQ</a>
+      </nav>
+      <nav>
+        <h4>Rentium</h4>
+        <a href="#">X / Twitter</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a>
+      </nav>
+    </div>
+    <div class="container footer__bottom"><p class="muted">© 2026 Rentium. Data, not financial advice.</p></div>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FAQ — Rentium</title>
+  <meta name="description" content="Answers about Rentium, Swarm Radar, Rug Scanner and the MCP server." />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="faq">
+  <div class="grid-bg" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="container nav__inner">
+      <a href="index.html" class="brand">
+        <img src="assets/logo.svg" alt="" width="28" height="28" />
+        <span>rentium</span>
+      </a>
+      <nav class="nav__links" id="navLinks">
+        <a href="features.html">Features</a>
+        <a href="radar.html">Swarm Radar</a>
+        <a href="scanner.html">Rug Scanner</a>
+        <a href="marketplace.html">Marketplace</a>
+        <a href="faq.html" class="is-current" aria-current="page">FAQ</a>
+      </nav>
+      <div class="nav__cta">
+        <a href="docs.html" class="btn btn--ghost">Docs</a>
+        <a href="connect.html" class="btn btn--primary">Get started</a>
+        <button class="nav__toggle" id="navToggle" aria-label="Menu"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="ticker" aria-label="Live network activity">
+    <div class="ticker__track" id="ticker"></div>
+  </div>
+
+  <main>
+    <section class="page-head container">
+      <span class="kicker">// faq</span>
+      <h1>Questions, answered.</h1>
+      <p class="lead">Can't find it here? The <a href="docs.html">docs</a> cover every API field.</p>
+    </section>
+    <section class="section section--tight container faq">
+      <h3 class="faq__group">General</h3>
+      <details><summary>What is Rentium?</summary><p>An MCP agent network for on-chain traders. It runs agents that read the chain live, like Swarm Radar and Rug Scanner, and makes them available to AI assistants through one MCP URL, to scripts through a JSON API, and to you through this website.</p></details>
+      <details><summary>Is it free?</summary><p>Yes. Swarm Radar, Rug Scanner, the MCP server and the REST API are free to use, with no account or API key.</p></details>
+      <details><summary>Do I need to connect a wallet?</summary><p>No. Rentium only reads public chain data. It never asks for a wallet connection, a signature, a private key or a seed phrase.</p></details>
+      <details><summary>Which network does it read?</summary><p>The data comes from the chain Rentium is built on (chain ID 99901), with prices in HYPE and USD.</p></details>
+      <h3 class="faq__group">Swarm Radar</h3>
+      <details><summary>How does Swarm Radar detect a swarm?</summary><p>It reads every swap in the network's DEX pools over a short window, counts the distinct wallets buying each token, and scores breadth, buy/sell pressure and whether buying is accelerating. A token is flagged as a swarm when enough distinct wallets buy and buys clearly outweigh sells.</p></details>
+      <details><summary>Why rank by wallets instead of volume?</summary><p>Volume is easy to fake with one wallet trading back and forth. Many different wallets buying in a short window is much harder to fake and is what a real crowd looks like.</p></details>
+      <details><summary>How fresh is the data?</summary><p>The radar refreshes every 20 seconds and reads up to the latest block. You can choose a 5, 15, 30 or 60 minute window on the radar page.</p></details>
+      <details><summary>Is a swarm a buy signal?</summary><p>No. A swarm means many wallets are buying right now. Crowds can be late, coordinated or bots. Always scan the token and do your own research.</p></details>
+      <h3 class="faq__group">Rug Scanner</h3>
+      <details><summary>How is the rug risk score calculated?</summary><p>It checks whether the owner is still active, which owner powers exist in the bytecode (mint, blacklist, pause, fees, limits, upgrades), how much liquidity sits in the pools, how concentrated the largest wallets are, and simulates a transfer and a sell. Each red flag adds points, capped at 100. The full table is on the <a href="scanner.html">scanner page</a>.</p></details>
+      <details><summary>My token scored 0. Is it safe?</summary><p>A 0 means none of the automated checks found a red flag. It is not a guarantee: a team can still sell, and some risks are not visible on-chain.</p></details>
+      <details><summary>Why does a scan take 10–30 seconds?</summary><p>The scanner reads the full transfer history to find real holders, checks every pool and runs simulations, all live from the chain rather than from a stale database.</p></details>
+      <details><summary>What is the sell simulation?</summary><p>The scanner takes a real holder and simulates sending tokens to a fresh wallet and into the liquidity pool. If either fails, the token may block sells, which is how honeypots work.</p></details>
+      <h3 class="faq__group">MCP &amp; API</h3>
+      <details><summary>What is MCP?</summary><p>The Model Context Protocol is an open standard that lets AI assistants call external tools. Rentium exposes its agents as MCP tools at one URL, so Claude, Cursor and others can use them directly.</p></details>
+      <details><summary>Which clients are supported?</summary><p>Any client that supports remote MCP servers over HTTP: Claude, Claude Code, Cursor, VS Code, Windsurf and others. Clients that only support local servers can use the mcp-remote bridge. See <a href="connect.html">Get started</a>.</p></details>
+      <details><summary>Are there rate limits?</summary><p>The service runs on public infrastructure and rate-limits heavy bursts to stay available for everyone. Responses are cached briefly, so repeated calls are fast.</p></details>
+      <h3 class="faq__group">Safety</h3>
+      <details><summary>Is this financial advice?</summary><p>No. Rentium provides data and risk signals. Always do your own research — a low risk score is not a guarantee.</p></details>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__grid">
+      <div>
+        <a href="index.html" class="brand"><img src="assets/logo.svg" alt="" width="24" height="24" /><span>rentium</span></a>
+        <p class="muted footer__tag">MCP agent network for on-chain traders.</p>
+      </div>
+      <nav>
+        <h4>Product</h4>
+        <a href="radar.html">Swarm Radar</a><a href="scanner.html">Rug Scanner</a><a href="marketplace.html">Marketplace</a><a href="features.html">Features</a>
+      </nav>
+      <nav>
+        <h4>Developers</h4>
+        <a href="connect.html">Get started</a><a href="docs.html">Docs</a><a href="faq.html">FAQ</a>
+      </nav>
+      <nav>
+        <h4>Rentium</h4>
+        <a href="#">X / Twitter</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a>
+      </nav>
+    </div>
+    <div class="container footer__bottom"><p class="muted">© 2026 Rentium. Data, not financial advice.</p></div>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>

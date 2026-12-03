@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rug Scanner — Rentium</title>
+  <meta name="description" content="Full on-chain rug report and 0–100 risk score for any token contract." />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="scanner">
+  <div class="grid-bg" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="container nav__inner">
+      <a href="index.html" class="brand">
+        <img src="assets/logo.svg" alt="" width="28" height="28" />
+        <span>rentium</span>
+      </a>
+      <nav class="nav__links" id="navLinks">
+        <a href="features.html">Features</a>
+        <a href="radar.html">Swarm Radar</a>
+        <a href="scanner.html" class="is-current" aria-current="page">Rug Scanner</a>
+        <a href="marketplace.html">Marketplace</a>
+        <a href="faq.html">FAQ</a>
+      </nav>
+      <div class="nav__cta">
+        <a href="docs.html" class="btn btn--ghost">Docs</a>
+        <a href="connect.html" class="btn btn--primary">Get started</a>
+        <button class="nav__toggle" id="navToggle" aria-label="Menu"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="ticker" aria-label="Live network activity">
+    <div class="ticker__track" id="ticker"></div>
+  </div>
+
+  <main>
+    <section class="page-head container">
+      <span class="kicker">// rug scanner</span>
+      <h1>A risk score before you ape.</h1>
+      <p class="lead">Paste any token contract. The scanner reads the bytecode, holders and pools straight from the chain, simulates a transfer and a sell, and returns a full report with a risk score from 0 (no red flags) to 100 (rug).</p>
+    </section>
+
+    <section class="container">
+      <form class="scan-form scan-form--wide" id="scanForm">
+        <input id="scanInput" placeholder="Paste token address (0x…)" spellcheck="false" autocomplete="off" />
+        <button class="btn btn--primary" type="submit">Scan</button>
+      </form>
+      <p class="scan-error" id="scanError"></p>
+      <div class="scan-suggest"><span class="hint">Trending now:</span> <span id="scanSuggest"></span></div>
+      <div class="scan-suggest"><span class="hint">Your recent scans:</span> <span id="scanRecent"><span class="hint">none yet</span></span></div>
+      <p class="hint">Live on-chain checks, 10–30 seconds. Not financial advice.</p>
+    </section>
+
+    <section class="section section--tight container scan-layout">
+      <div class="scan-card" id="scanCard">
+        <div class="scan-card__top">
+          <div>
+            <div class="muted">token</div>
+            <div class="scan-card__token" id="scanToken">No token yet</div>
+            <div class="scan-card__name" id="scanName">paste an address or pick a trending token</div>
+          </div>
+          <div class="gauge">
+            <svg viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="50" class="gauge__bg" />
+              <circle cx="60" cy="60" r="50" class="gauge__fg" id="gaugeFg" />
+            </svg>
+            <div class="gauge__val"><strong id="scanScore">–</strong><span>/100</span></div>
+          </div>
+        </div>
+        <div class="scan-card__verdict" id="scanVerdict">READY</div>
+        <ul class="risk-list" id="riskList"></ul>
+      </div>
+      <div class="detail-grid" id="scanDetail">
+        <div class="panel"><div class="panel__title">Contract</div><div id="dContract" class="empty">Run a scan to see the full report.</div></div>
+        <div class="panel"><div class="panel__title">Ownership &amp; powers</div><div id="dOwner" class="empty">–</div></div>
+        <div class="panel"><div class="panel__title">Liquidity</div><div id="dLiq" class="empty">–</div></div>
+        <div class="panel"><div class="panel__title">Sell simulation</div><div id="dSim" class="empty">–</div></div>
+        <div class="panel panel--wide"><div class="panel__title">Top holders <span class="muted small">(excluding pools and burn addresses)</span></div><div id="dHolders" class="empty">–</div></div>
+      </div>
+    </section>
+
+    <section class="section container">
+      <div class="section__head">
+        <span class="kicker">// methodology</span>
+        <h2>What the scanner checks.</h2>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Check</th><th>How it is measured</th><th class="num">Points</th></tr></thead>
+          <tbody>
+            <tr><td>Active owner</td><td>owner() / getOwner() still points to a wallet or contract, or admin roles exist</td><td class="num">+8 to +12</td></tr>
+            <tr><td>Mint</td><td>Mint functions present in the contract bytecode</td><td class="num">+20</td></tr>
+            <tr><td>Blacklist</td><td>Functions that can block wallets from trading</td><td class="num">+15</td></tr>
+            <tr><td>Upgradeable</td><td>Proxy (EIP-1967 implementation or beacon) or upgrade functions</td><td class="num">+15</td></tr>
+            <tr><td>Pause</td><td>Owner can pause all transfers</td><td class="num">+10</td></tr>
+            <tr><td>Fees</td><td>Owner can change buy / sell taxes</td><td class="num">+10</td></tr>
+            <tr><td>Trading switch</td><td>Owner decides when trading is enabled</td><td class="num">+6</td></tr>
+            <tr><td>Limits</td><td>Owner can change max transaction / wallet size</td><td class="num">+4</td></tr>
+            <tr><td>No pool</td><td>No liquidity pool found among the top holders</td><td class="num">+25</td></tr>
+            <tr><td>Thin liquidity</td><td>Under 50 HYPE paired in the pools</td><td class="num">+15</td></tr>
+            <tr><td>Concentration</td><td>Top 10 wallets (excluding pools and burn) hold over 30% / 50%</td><td class="num">+10 / +20</td></tr>
+            <tr><td>Whale</td><td>One wallet holds over 20%</td><td class="num">+10</td></tr>
+            <tr><td>Transfer blocked</td><td>Simulated transfer from a real holder to a fresh wallet fails</td><td class="num">+25</td></tr>
+            <tr><td>Sell blocked</td><td>Simulated transfer from a real holder into the pool fails (honeypot)</td><td class="num">+40</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint">Total capped at 100. LOW is 0–30, MEDIUM 31–60, HIGH above 60.</p>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__grid">
+      <div>
+        <a href="index.html" class="brand"><img src="assets/logo.svg" alt="" width="24" height="24" /><span>rentium</span></a>
+        <p class="muted footer__tag">MCP agent network for on-chain traders.</p>
+      </div>
+      <nav>
+        <h4>Product</h4>
+        <a href="radar.html">Swarm Radar</a><a href="scanner.html">Rug Scanner</a><a href="marketplace.html">Marketplace</a><a href="features.html">Features</a>
+      </nav>
+      <nav>
+        <h4>Developers</h4>
+        <a href="connect.html">Get started</a><a href="docs.html">Docs</a><a href="faq.html">FAQ</a>
+      </nav>
+      <nav>
+        <h4>Rentium</h4>
+        <a href="#">X / Twitter</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a>
+      </nav>
+    </div>
+    <div class="container footer__bottom"><p class="muted">© 2026 Rentium. Data, not financial advice.</p></div>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agent Marketplace — Rentium</title>
+  <meta name="description" content="Every agent in the Rentium network, what it does and the MCP tool that calls it." />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="marketplace">
+  <div class="grid-bg" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="container nav__inner">
+      <a href="index.html" class="brand">
+        <img src="assets/logo.svg" alt="" width="28" height="28" />
+        <span>rentium</span>
+      </a>
+      <nav class="nav__links" id="navLinks">
+        <a href="features.html">Features</a>
+        <a href="radar.html">Swarm Radar</a>
+        <a href="scanner.html">Rug Scanner</a>
+        <a href="marketplace.html" class="is-current" aria-current="page">Marketplace</a>
+        <a href="faq.html">FAQ</a>
+      </nav>
+      <div class="nav__cta">
+        <a href="docs.html" class="btn btn--ghost">Docs</a>
+        <a href="connect.html" class="btn btn--primary">Get started</a>
+        <button class="nav__toggle" id="navToggle" aria-label="Menu"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="ticker" aria-label="Live network activity">
+    <div class="ticker__track" id="ticker"></div>
+  </div>
+
+  <main>
+    <section class="page-head container">
+      <span class="kicker">// agent marketplace</span>
+      <h1>Pick an agent. Plug it in.</h1>
+      <p class="lead">Every agent is an MCP tool. Connect Rentium once and your assistant can call all live agents. Open any of them right here in the browser too.</p>
+    </section>
+
+    <section class="section section--tight container">
+      <div class="filters" id="filters">
+        <button class="chip is-active" data-f="all">All</button>
+        <button class="chip" data-f="live">Live</button>
+        <button class="chip" data-f="signals">Signals</button>
+        <button class="chip" data-f="security">Security</button>
+        <button class="chip" data-f="analytics">Analytics</button>
+        <button class="chip" data-f="execution">Execution</button>
+      </div>
+      <div class="market" id="market"></div>
+    </section>
+
+    <section class="section container">
+      <div class="section__head">
+        <span class="kicker">// how agents work</span>
+        <h2>One connection, every agent.</h2>
+      </div>
+      <ol class="steps">
+        <li><span>01</span><h3>Connect once</h3><p>Add the Rentium MCP URL to your client. No account needed.</p><code>/api/mcp</code></li>
+        <li><span>02</span><h3>Tools appear</h3><p>Each live agent shows up as a tool your assistant can call.</p><code>tools/list</code></li>
+        <li><span>03</span><h3>Just ask</h3><p>Your assistant picks the right agent for the question.</p><code>"is this token safe?"</code></li>
+        <li><span>04</span><h3>New agents</h3><p>When an agent goes live it appears automatically, no reconnect.</p><code>auto</code></li>
+      </ol>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__grid">
+      <div>
+        <a href="index.html" class="brand"><img src="assets/logo.svg" alt="" width="24" height="24" /><span>rentium</span></a>
+        <p class="muted footer__tag">MCP agent network for on-chain traders.</p>
+      </div>
+      <nav>
+        <h4>Product</h4>
+        <a href="radar.html">Swarm Radar</a><a href="scanner.html">Rug Scanner</a><a href="marketplace.html">Marketplace</a><a href="features.html">Features</a>
+      </nav>
+      <nav>
+        <h4>Developers</h4>
+        <a href="connect.html">Get started</a><a href="docs.html">Docs</a><a href="faq.html">FAQ</a>
+      </nav>
+      <nav>
+        <h4>Rentium</h4>
+        <a href="#">X / Twitter</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a>
+      </nav>
+    </div>
+    <div class="container footer__bottom"><p class="muted">© 2026 Rentium. Data, not financial advice.</p></div>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>

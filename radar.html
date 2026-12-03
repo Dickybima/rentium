@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Swarm Radar — Rentium</title>
+  <meta name="description" content="Live ranking of the tokens many distinct wallets are buying right now." />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="radar">
+  <div class="grid-bg" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="container nav__inner">
+      <a href="index.html" class="brand">
+        <img src="assets/logo.svg" alt="" width="28" height="28" />
+        <span>rentium</span>
+      </a>
+      <nav class="nav__links" id="navLinks">
+        <a href="features.html">Features</a>
+        <a href="radar.html" class="is-current" aria-current="page">Swarm Radar</a>
+        <a href="scanner.html">Rug Scanner</a>
+        <a href="marketplace.html">Marketplace</a>
+        <a href="faq.html">FAQ</a>
+      </nav>
+      <div class="nav__cta">
+        <a href="docs.html" class="btn btn--ghost">Docs</a>
+        <a href="connect.html" class="btn btn--primary">Get started</a>
+        <button class="nav__toggle" id="navToggle" aria-label="Menu"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="ticker" aria-label="Live network activity">
+    <div class="ticker__track" id="ticker"></div>
+  </div>
+
+  <main>
+    <section class="page-head container">
+      <span class="kicker">// swarm radar</span>
+      <h1>Know when the herd is moving.</h1>
+      <p class="lead">Every DEX swap on the network, read live. Tokens are ranked by how many distinct wallets are buying them, how one-sided the flow is and whether buying is speeding up.</p>
+    </section>
+
+    <section class="container">
+      <div class="toolbar">
+        <label>Window
+          <select id="rWindow"><option value="5">5 min</option><option value="15" selected>15 min</option><option value="30">30 min</option><option value="60">60 min</option></select>
+        </label>
+        <label>Swarm at
+          <select id="rMin"><option value="3">3 wallets</option><option value="5">5 wallets</option><option value="8" selected>8 wallets</option><option value="12">12 wallets</option><option value="20">20 wallets</option></select>
+        </label>
+        <label class="toggle"><input type="checkbox" id="rAuto" checked /> auto-refresh 20s</label>
+        <button class="btn btn--ghost" id="rRefresh" type="button">Refresh now</button>
+        <span class="toolbar__status" id="feedStatus">loading…</span>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat"><span>token swaps</span><strong id="statSwaps">–</strong></div>
+        <div class="stat"><span>tokens trading</span><strong id="statTokens">–</strong></div>
+        <div class="stat"><span>swarms</span><strong id="statSwarms">–</strong></div>
+        <div class="stat"><span>HYPE price</span><strong id="statHype">–</strong></div>
+        <div class="stat"><span>latest block</span><strong id="statBlock">–</strong></div>
+      </div>
+    </section>
+
+    <section class="section section--tight container split">
+      <div class="split__copy">
+        <h2>Radar</h2>
+        <p>Hotter tokens sit closer to the centre. Labelled dots have a swarm score of 60 or more; pink dots are confirmed swarms. Click any dot to scan it.</p>
+        <ul class="checks">
+          <li>Every swap on the network's DEX pools</li>
+          <li>Unique buying wallets per token, not just volume</li>
+          <li>Swarm score from breadth, buy pressure and acceleration</li>
+        </ul>
+      </div>
+      <div class="radar-panel">
+        <div class="radar">
+          <div class="radar__sweep"></div>
+          <div class="radar__ring r1"></div><div class="radar__ring r2"></div><div class="radar__ring r3"></div>
+          <div id="blips"></div>
+        </div>
+        <div class="feed">
+          <div class="feed__head">live swarm ranking</div>
+          <ul id="feed"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tight container">
+      <div class="section__head section__head--left">
+        <h2>Full ranking</h2>
+        <p>Click a column to sort. Volume is in HYPE; USDC swaps are converted at the live price.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="table table--sort" id="radarTable">
+          <thead><tr>
+            <th data-k="rank" class="num">#</th>
+            <th data-k="symbol">Token</th>
+            <th data-k="swarmScore" class="num">Score</th>
+            <th data-k="uniqueBuyers" class="num">Buyers</th>
+            <th data-k="buys" class="num">Buys</th>
+            <th data-k="sells" class="num">Sells</th>
+            <th data-k="buyRatio" class="num">Buy %</th>
+            <th data-k="acceleration" class="num">Accel</th>
+            <th data-k="buyVolumeHype" class="num">Bought</th>
+            <th data-k="sellVolumeHype" class="num">Sold</th>
+            <th data-k="lastSeconds" class="num">Last trade</th>
+            <th></th>
+          </tr></thead>
+          <tbody><tr><td colspan="12" class="empty">Loading live data…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="legend">
+        <div><b>Score</b> 0–100 swarm score</div>
+        <div><b>Buyers</b> distinct wallets that bought</div>
+        <div><b>Buy %</b> buys as a share of all swaps</div>
+        <div><b>Accel</b> buyer rate, latest third vs earlier (1.0 = steady)</div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__grid">
+      <div>
+        <a href="index.html" class="brand"><img src="assets/logo.svg" alt="" width="24" height="24" /><span>rentium</span></a>
+        <p class="muted footer__tag">MCP agent network for on-chain traders.</p>
+      </div>
+      <nav>
+        <h4>Product</h4>
+        <a href="radar.html">Swarm Radar</a><a href="scanner.html">Rug Scanner</a><a href="marketplace.html">Marketplace</a><a href="features.html">Features</a>
+      </nav>
+      <nav>
+        <h4>Developers</h4>
+        <a href="connect.html">Get started</a><a href="docs.html">Docs</a><a href="faq.html">FAQ</a>
+      </nav>
+      <nav>
+        <h4>Rentium</h4>
+        <a href="#">X / Twitter</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a>
+      </nav>
+    </div>
+    <div class="container footer__bottom"><p class="muted">© 2026 Rentium. Data, not financial advice.</p></div>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>

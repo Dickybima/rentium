@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Features — Rentium</title>
+  <meta name="description" content="How Rentium's agents work: Swarm Radar, Rug Scanner, the MCP server and the REST API." />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-page="features">
+  <div class="grid-bg" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="container nav__inner">
+      <a href="index.html" class="brand">
+        <img src="assets/logo.svg" alt="" width="28" height="28" />
+        <span>rentium</span>
+      </a>
+      <nav class="nav__links" id="navLinks">
+        <a href="features.html" class="is-current" aria-current="page">Features</a>
+        <a href="radar.html">Swarm Radar</a>
+        <a href="scanner.html">Rug Scanner</a>
+        <a href="marketplace.html">Marketplace</a>
+        <a href="faq.html">FAQ</a>
+      </nav>
+      <div class="nav__cta">
+        <a href="docs.html" class="btn btn--ghost">Docs</a>
+        <a href="connect.html" class="btn btn--primary">Get started</a>
+        <button class="nav__toggle" id="navToggle" aria-label="Menu"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="ticker" aria-label="Live network activity">
+    <div class="ticker__track" id="ticker"></div>
+  </div>
+
+  <main>
+    <section class="page-head container">
+      <span class="kicker">// features</span>
+      <h1>One network. Every signal.</h1>
+      <p class="lead">Rentium's agents read the chain live and hand the answer straight to your AI assistant, your terminal or your bot. Here is exactly what each one does.</p>
+    </section>
+
+    <section class="section section--tight container">
+      <div class="cards">
+        <article class="card"><h3>Swarm Radar</h3><p>Spots the moment traders pile into one token. Counts unique buying wallets, buy pressure and acceleration from live swaps.</p><code>swarm_radar</code></article>
+        <article class="card"><h3>Rug Scanner</h3><p>Any contract gets a 0–100 risk score: owner powers, upgradeability, liquidity, holder concentration and a sell simulation.</p><code>scan_token</code></article>
+        <article class="card"><h3>MCP Agent Network</h3><p>Every agent is an MCP tool behind one URL. Your assistant calls them like functions, no glue code.</p><code>/api/mcp</code></article>
+        <article class="card"><h3>Agent Marketplace</h3><p>Specialised agents in one place. New agents show up as they launch.</p><code>marketplace</code></article>
+        <article class="card"><h3>No sign-up</h3><p>No account, no wallet connect, no API key. Paste the URL into your client and start asking.</p><code>free to use</code></article>
+        <article class="card"><h3>Open REST API</h3><p>Plain JSON over HTTPS. Script it, pipe it, run it from a bot or a cron job.</p><code>curl /api/radar | jq</code></article>
+      </div>
+    </section>
+
+    <section class="section container split">
+      <div class="split__copy">
+        <span class="kicker">// swarm radar</span>
+        <h2>Breadth beats volume.</h2>
+        <p>One whale can fake volume. Forty different wallets buying in the same fifteen minutes is a swarm. Swarm Radar reads every V2 and V3 swap on the network's DEX pools and scores each token on three things.</p>
+        <ul class="checks">
+          <li><b>Breadth</b>: how many distinct wallets bought (50% of the score)</li>
+          <li><b>Buy pressure</b>: share of swaps that are buys (30%)</li>
+          <li><b>Acceleration</b>: buyers in the latest third of the window vs before (20%)</li>
+          <li>Pressure and acceleration only count fully once enough wallets are in</li>
+        </ul>
+        <a href="radar.html" class="btn btn--primary">Open Swarm Radar</a>
+      </div>
+      <div class="panel">
+        <div class="panel__title">A token is a <b>swarm</b> when</div>
+        <div class="kv"><span>unique buyers</span><b>≥ minWallets (default 8)</b></div>
+        <div class="kv"><span>buys / all swaps</span><b>≥ 60%</b></div>
+        <div class="panel__title">Window</div>
+        <div class="kv"><span>default</span><b>last 15 minutes</b></div>
+        <div class="kv"><span>adjustable</span><b>1 to 60 minutes</b></div>
+        <div class="kv"><span>refresh</span><b>every 20 seconds</b></div>
+        <div class="panel__title">Counted as a buy</div>
+        <p class="muted small">A swap where the pool pays out the token against WHYPE or USDC. The buyer is the swap recipient.</p>
+      </div>
+    </section>
+
+    <section class="section container">
+      <div class="section__head">
+        <span class="kicker">// rug scanner</span>
+        <h2>Every check, every point.</h2>
+        <p>The scanner reads the contract bytecode, the holders and the pools straight from the chain, then simulates a transfer and a sell. Each red flag adds points.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Check</th><th>How it is measured</th><th class="num">Points</th></tr></thead>
+          <tbody>
+            <tr><td>Active owner</td><td>owner() / getOwner() still points to a wallet or contract, or admin roles exist</td><td class="num">+8 to +12</td></tr>
+            <tr><td>Mint</td><td>Mint functions present in the contract bytecode</td><td class="num">+20</td></tr>
+            <tr><td>Blacklist</td><td>Functions that can block wallets from trading</td><td class="num">+15</td></tr>
+            <tr><td>Upgradeable</td><td>Proxy (EIP-1967 implementation or beacon) or upgrade functions</td><td class="num">+15</td></tr>
+            <tr><td>Pause</td><td>Owner can pause all transfers</td><td class="num">+10</td></tr>
+            <tr><td>Fees</td><td>Owner can change buy / sell taxes</td><td class="num">+10</td></tr>
+            <tr><td>Trading switch</td><td>Owner decides when trading is enabled</td><td class="num">+6</td></tr>
+            <tr><td>Limits</td><td>Owner can change max transaction / wallet size</td><td class="num">+4</td></tr>
+            <tr><td>No pool</td><td>No liquidity pool found among the top holders</td><td class="num">+25</td></tr>
+            <tr><td>Thin liquidity</td><td>Under 50 HYPE paired in the pools</td><td class="num">+15</td></tr>
+            <tr><td>Concentration</td><td>Top 10 wallets (excluding pools and burn) hold over 30% / 50%</td><td class="num">+10 / +20</td></tr>
+            <tr><td>Whale</td><td>One wallet holds over 20%</td><td class="num">+10</td></tr>
+            <tr><td>Transfer blocked</td><td>Simulated transfer from a real holder to a fresh wallet fails</td><td class="num">+25</td></tr>
+            <tr><td>Sell blocked</td><td>Simulated transfer from a real holder into the pool fails (honeypot)</td><td class="num">+40</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint">Total capped at 100. LOW is 0–30, MEDIUM 31–60, HIGH above 60.</p>
+      <div class="center"><a href="scanner.html" class="btn btn--primary">Scan a token</a></div>
+    </section>
+
+    <section class="section container split split--rev">
+      <div class="split__copy">
+        <span class="kicker">// mcp + api</span>
+        <h2>Built for AI assistants and bots.</h2>
+        <p>The same agents are available two ways: as MCP tools for Claude, Cursor, VS Code and Windsurf, and as a JSON API for scripts, trading bots and dashboards.</p>
+        <ul class="checks">
+          <li>Streamable HTTP MCP server, protocol 2024-11-05 to 2025-06-18</li>
+          <li>Tools return a readable summary plus structured JSON</li>
+          <li>REST responses are cached at the edge for speed</li>
+          <li>Open CORS, call it from any web app</li>
+        </ul>
+        <a href="connect.html" class="btn btn--primary">Get started</a>
+      </div>
+      <div class="code">
+        <div class="code__bar"><span>example</span></div>
+        <pre><span class="c"># ask your assistant</span>
+"Which tokens are wallets piling into
+ right now? Scan the top one for me."
+
+<span class="c"># or call the API</span>
+curl /api/radar?minutes=15
+curl /api/scan?address=0x…</pre>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__grid">
+      <div>
+        <a href="index.html" class="brand"><img src="assets/logo.svg" alt="" width="24" height="24" /><span>rentium</span></a>
+        <p class="muted footer__tag">MCP agent network for on-chain traders.</p>
+      </div>
+      <nav>
+        <h4>Product</h4>
+        <a href="radar.html">Swarm Radar</a><a href="scanner.html">Rug Scanner</a><a href="marketplace.html">Marketplace</a><a href="features.html">Features</a>
+      </nav>
+      <nav>
+        <h4>Developers</h4>
+        <a href="connect.html">Get started</a><a href="docs.html">Docs</a><a href="faq.html">FAQ</a>
+      </nav>
+      <nav>
+        <h4>Rentium</h4>
+        <a href="#">X / Twitter</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a>
+      </nav>
+    </div>
+    <div class="container footer__bottom"><p class="muted">© 2026 Rentium. Data, not financial advice.</p></div>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>
