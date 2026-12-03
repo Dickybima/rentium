@@ -389,3 +389,31 @@ h2 { font-size: clamp(30px, 4vw, 46px); line-height: 1.08; letter-spacing: -.035
 .legal h2 { font-size: 20px; letter-spacing: -.02em; margin: 36px 0 8px; }
 .legal p { color: #c4c4cc; }
 .legal > .muted { font-family: var(--mono); font-size: 13px; margin-bottom: 24px; color: var(--muted); }
+
+/* ===== LIVE DATA ===== */
+.feed__status { margin-left: auto; text-transform: none; letter-spacing: 0; color: var(--muted); }
+.feed ul { overflow-y: auto; }
+.feed__item { all: unset; display: block; width: 100%; cursor: pointer; box-sizing: border-box; }
+.feed__item:hover b { text-decoration: underline; }
+.feed__item:focus-visible { outline: 1px solid var(--c2); outline-offset: 2px; }
+a.blip { text-decoration: none; cursor: pointer; }
+a.blip:hover span { color: #fff; }
+.scan-card__name { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 4px; word-break: break-all; }
+.scan-card.is-loading .gauge, .scan-card.is-loading #scanVerdict { animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .35; } }
+.scan-error { color: var(--bad-c); font-family: var(--mono); font-size: 12px; margin-top: 10px; min-height: 0; }
+.scan-error:empty { display: none; }
+.scan-suggest { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.scan-suggest .hint { margin: 0; }
+.scan-suggest .chip { padding: 5px 12px; }
+.agent--soon { opacity: .55; }
+.agent--soon:hover { transform: none; }
+.agent--soon .agent__price { color: var(--muted); }
+.btn.is-disabled { opacity: .5; cursor: not-allowed; pointer-events: none; }
+.install code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+a.blip { animation: blipIn .5s ease-out forwards; }
+@keyframes blipIn { from { opacity: 0; transform: translate(-50%,-50%) scale(.3); } to { opacity: 1; transform: translate(-50%,-50%) scale(1); } }
+.docs pre { background: var(--panel); border: 1px solid var(--line-2); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-family: var(--mono); font-size: 13px; margin: 10px 0 18px; }
+.docs h3 { margin-top: 22px; font-size: 16px; }
+.docs code { font-family: var(--mono); }
+.feed__status { white-space: nowrap; font-size: 10px; }

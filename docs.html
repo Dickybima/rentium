@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rentium Docs</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav__inner">
+      <a href="index.html" class="brand"><img src="assets/logo.svg" alt="" width="28" height="28" /><span>rentium</span></a>
+      <div class="nav__cta"><a href="index.html" class="btn btn--ghost">Back to home</a></div>
+    </div>
+  </header>
+
+  <main class="container legal docs">
+    <span class="kicker">// docs</span>
+    <h1>Rentium docs</h1>
+    <p>Rentium exposes two live agents, Swarm Radar and Rug Scanner, as an MCP server and as a plain JSON API. Both are free and keyless during the beta. Data is read directly from chain 99901.</p>
+
+    <h2>MCP server</h2>
+    <p>Endpoint (Streamable HTTP, stateless JSON-RPC over POST):</p>
+    <pre><code data-mcp-url>https://rentium-gamma.vercel.app/api/mcp</code></pre>
+    <h3>Claude</h3>
+    <p>Settings → Connectors → Add custom connector, and paste the URL. In Claude Code:</p>
+    <pre><code>claude mcp add --transport http rentium <span data-mcp-url>https://rentium-gamma.vercel.app/api/mcp</span></code></pre>
+    <h3>Cursor / VS Code / Windsurf</h3>
+    <pre><code>{
+  "mcpServers": {
+    "rentium": { "url": "<span data-mcp-url>https://rentium-gamma.vercel.app/api/mcp</span>" }
+  }
+}</code></pre>
+    <h3>Clients that only speak stdio</h3>
+    <pre><code>{
+  "mcpServers": {
+    "rentium": { "command": "npx", "args": ["-y", "mcp-remote", "<span data-mcp-url>https://rentium-gamma.vercel.app/api/mcp</span>"] }
+  }
+}</code></pre>
+
+    <h2>Tools</h2>
+    <h3>swarm_radar</h3>
+    <p>Ranks tokens by how many distinct wallets are buying them right now. Arguments: <code>minutes</code> (1–60, default 15), <code>minWallets</code> (default 8), <code>limit</code> (1–50, default 10).</p>
+    <h3>scan_token</h3>
+    <p>Runs rug checks on a token contract and returns a 0–100 risk score. Argument: <code>address</code> (0x…). Takes 10–30 seconds.</p>
+
+    <h2>REST API</h2>
+    <h3>GET /api/radar</h3>
+    <pre><code>curl "https://rentium-gamma.vercel.app/api/radar?minutes=15&amp;minWallets=8&amp;limit=15"</code></pre>
+    <p>Returns the window (blocks, block time), the HYPE price in USD, totals (token swaps, active tokens, swarms) and <code>tokens[]</code> with <code>swarmScore</code>, <code>isSwarm</code>, <code>uniqueBuyers</code>, <code>buys</code>, <code>sells</code>, <code>buyRatio</code>, <code>acceleration</code>, buy/sell volume in HYPE and the pools. Cached for 20 seconds.</p>
+    <h3>GET /api/scan?address=0x…</h3>
+    <pre><code>curl "https://rentium-gamma.vercel.app/api/scan?address=0xYourToken"</code></pre>
+    <p>Returns <code>riskScore</code>, <code>riskLevel</code> (LOW ≤ 30, MEDIUM ≤ 60, HIGH), <code>flags[]</code> and <code>checks</code>: owner, proxy, owner powers, pools, liquidity, LP burned, holder concentration, honeypot simulation and token age. Cached for 5 minutes. Errors: 400 bad address, 404 no contract, 422 not an ERC-20 token.</p>
+
+    <h2>How the scores work</h2>
+    <h3>Swarm score</h3>
+    <p>Every V2 and V3 swap in the window is read. A buy is a swap where the pool pays out the token against WHYPE or USDC; the buyer is the swap recipient. The score mixes breadth (unique buyers), buy pressure (buys vs sells) and acceleration (last third of the window vs the first two thirds). Pressure and acceleration only count fully once enough wallets are in. A token is a swarm when unique buyers reach <code>minWallets</code> and at least 60% of swaps are buys.</p>
+    <h3>Risk score</h3>
+    <p>Points are added for: an active owner or admin roles, owner powers found in the bytecode (mint, blacklist, pause, fee changes, limits, trading switch, upgrades), no pool or under 50 HYPE of liquidity, top 10 wallets holding over 30% or 50%, a single wallet over 20%, and a failed transfer or sell simulation. The total is capped at 100. Swaps through routers other than the pool recipient may be attributed to the router.</p>
+
+    <h2>Limits</h2>
+    <p>The beta runs on the public RPC, which rate-limits bursts, so a scan may occasionally be slow or fail; try again. Results are data, not financial advice.</p>
+
+    <h2>Coming soon</h2>
+    <p>Watchlists and Telegram / webhook alerts, personal API keys with higher limits, and publishing your own agents with per-call earnings.</p>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <a href="index.html" class="brand"><img src="assets/logo.svg" alt="" width="24" height="24" /><span>rentium</span></a>
+      <nav>
+        <a href="docs.html">Docs</a><a href="#">X / Twitter</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a>
+      </nav>
+      <p class="muted">© 2026 Rentium. Not financial advice.</p>
+    </div>
+  </footer>
+</body>
+</html>
