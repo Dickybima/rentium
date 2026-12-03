@@ -225,7 +225,6 @@
     { n: "Rug Scanner", tool: "scan_token", c: "security", d: "On-chain risk checks for any token: owner powers, liquidity, holders, sell simulation. 0–100 score.", live: true },
     { n: "Whale Tracker", c: "signals", d: "Follow the largest wallets and get their entries as they happen." },
     { n: "Holder X-Ray", c: "analytics", d: "Map holder clusters and wallets funded from the same source." },
-    { n: "Telegram Alerts", c: "signals", d: "Push swarms and risk changes on your watchlist to Telegram." },
     { n: "Exit Planner", c: "execution", d: "Take-profit levels driven by swarm decay." },
   ];
   function renderMarket(f) {
@@ -235,7 +234,7 @@
           <div><div class="agent__name">${a.n}</div><div class="agent__by">${a.live ? "by @rentium · MCP tool <code>" + a.tool + "</code>" : "by @rentium"}</div></div>
         </div>
         <p>${a.d}</p>
-        <div class="agent__meta"><span class="tag">#${a.c}</span><span class="agent__price">${a.live ? "Live · free in beta" : "Coming soon"}</span></div>
+        <div class="agent__meta"><span class="tag">#${a.c}</span><span class="agent__price">${a.live ? "Live · free" : "Coming soon"}</span></div>
       </article>`).join("");
   }
   renderMarket("all");

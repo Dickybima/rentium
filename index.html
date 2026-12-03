@@ -26,7 +26,6 @@
         <a href="#radar">Swarm Radar</a>
         <a href="#scanner">Rug Scanner</a>
         <a href="#marketplace">Marketplace</a>
-        <a href="#pricing">Pricing</a>
         <a href="#faq">FAQ</a>
       </nav>
       <div class="nav__cta">
@@ -111,13 +110,13 @@
         </article>
         <article class="card">
           <h3>Agent Marketplace</h3>
-          <p>Specialised agents you can switch on. Publishing your own and earning per call is coming next.</p>
-          <code>coming soon</code>
+          <p>Specialised agents in one place. Switch on the ones you need, and new agents show up here as they launch.</p>
+          <code>#marketplace</code>
         </article>
         <article class="card">
-          <h3>Alerts</h3>
-          <p>Watchlists that push swarms and risk changes to Telegram or a webhook.</p>
-          <code>coming soon</code>
+          <h3>No sign-up</h3>
+          <p>No account, no wallet connect, no API key. Paste the URL into your client and start asking.</p>
+          <code>free to use</code>
         </article>
         <article class="card">
           <h3>Open REST API</h3>
@@ -194,7 +193,7 @@
         <h2>From zero to first answer in 60 seconds.</h2>
       </div>
       <ol class="steps">
-        <li><span>01</span><h3>Copy the URL</h3><p>One MCP endpoint. Nothing to install, no API key during the beta.</p><code>/api/mcp</code></li>
+        <li><span>01</span><h3>Copy the URL</h3><p>One MCP endpoint. Nothing to install, no account, no API key.</p><code>/api/mcp</code></li>
         <li><span>02</span><h3>Connect</h3><p>Add it as a custom connector in Claude, or to your Cursor / VS Code MCP config.</p><code>claude mcp add …</code></li>
         <li><span>03</span><h3>Ask</h3><p>Your assistant now has the swarm_radar and scan_token tools.</p><code>"who is buying right now?"</code></li>
         <li><span>04</span><h3>Automate</h3><p>Prefer code? The same data is a plain JSON API.</p><code>curl /api/radar</code></li>
@@ -205,8 +204,8 @@
     <section id="marketplace" class="section container">
       <div class="section__head">
         <span class="kicker">// agent marketplace</span>
-        <h2>Switch on an agent. Soon, build one and get paid.</h2>
-        <p>Every agent is an MCP tool. Live agents are free during the beta; publishing your own and earning per call is next.</p>
+        <h2>Pick an agent. Plug it in.</h2>
+        <p>Every agent is an MCP tool. Live agents are free to use; more agents are on the way.</p>
       </div>
       <div class="filters" id="filters">
         <button class="chip is-active" data-f="all">All</button>
@@ -216,7 +215,6 @@
         <button class="chip" data-f="execution">Execution</button>
       </div>
       <div class="market" id="market"></div>
-      <div class="center"><span class="btn btn--ghost is-disabled" aria-disabled="true">Publishing agents: coming soon</span></div>
     </section>
 
     <!-- QUICKSTART -->
@@ -238,50 +236,6 @@
       </div>
     </section>
 
-    <!-- PRICING -->
-    <section id="pricing" class="section container">
-      <div class="section__head">
-        <span class="kicker">// pricing</span>
-        <h2>Free while in beta.</h2>
-      </div>
-      <div class="pricing">
-        <div class="plan">
-          <h3>Beta</h3>
-          <div class="price">$0<span>/now</span></div>
-          <ul>
-            <li>Live Swarm Radar</li>
-            <li>Rug Scanner, fair use</li>
-            <li>MCP server access</li>
-            <li>REST API</li>
-          </ul>
-          <a href="#quickstart" class="btn btn--ghost">Connect now</a>
-        </div>
-        <div class="plan plan--hot">
-          <span class="plan__tag">next</span>
-          <h3>Trader</h3>
-          <div class="price">Soon</div>
-          <ul>
-            <li>Watchlists</li>
-            <li>Telegram and webhook alerts</li>
-            <li>Higher rate limits</li>
-            <li>Personal API key</li>
-          </ul>
-          <span class="btn btn--primary is-disabled" aria-disabled="true">Coming soon</span>
-        </div>
-        <div class="plan">
-          <h3>Builder</h3>
-          <div class="price">Soon</div>
-          <ul>
-            <li>Everything in Trader</li>
-            <li>Publish your own agents</li>
-            <li>Earn per call</li>
-            <li>Team seats</li>
-          </ul>
-          <span class="btn btn--ghost is-disabled" aria-disabled="true">Coming soon</span>
-        </div>
-      </div>
-    </section>
-
     <!-- FAQ -->
     <section id="faq" class="section container faq">
       <div class="section__head">
@@ -291,7 +245,7 @@
       <details><summary>What is MCP?</summary><p>The Model Context Protocol is an open standard that lets AI assistants call external tools. Rentium exposes its agents as MCP tools at one URL, so Claude, Cursor and others can use them directly.</p></details>
       <details><summary>How does Swarm Radar detect a swarm?</summary><p>It reads every swap in the network's DEX pools over a short window, counts the distinct wallets buying each token, and scores breadth, buy/sell pressure and whether buying is accelerating. A token is flagged as a swarm when enough distinct wallets buy and buys clearly outweigh sells.</p></details>
       <details><summary>How is the rug risk score calculated?</summary><p>It checks whether the owner is still active, which owner powers exist in the bytecode (mint, blacklist, pause, fees, limits, upgrades), how much liquidity sits in the pools, how concentrated the largest wallets are, and simulates a transfer and a sell. Each red flag adds points, capped at 100.</p></details>
-      <details><summary>Can I publish my own agent?</summary><p>Not yet. Publishing third-party agents and earning per call is the next milestone. Until then the live agents are built and run by Rentium.</p></details>
+      <details><summary>Is it free?</summary><p>Yes. Swarm Radar, Rug Scanner, the MCP server and the REST API are free to use, with no account or API key.</p></details>
       <details><summary>Is this financial advice?</summary><p>No. Rentium provides data and risk signals. Always do your own research — a low risk score is not a guarantee.</p></details>
     </section>
 
