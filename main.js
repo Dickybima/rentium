@@ -420,6 +420,61 @@
     $("#codeCopy").addEventListener("click", (e) => copy(e.currentTarget, SNIPPETS[current].raw));
   }
 
+  /* ---------- background: a swarm of squares drifting right and shrinking, like the logo ---------- */
+  const cv = $("#swarmBg");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (cv && cv.getContext) {
+    const ctx = cv.getContext("2d");
+    let W = 0, H = 0, dpr = 1, sq = [];
+    const mouse = { x: -999, y: -999 };
+    const COLORS = [[124, 92, 255], [34, 211, 238], [244, 114, 182], [255, 255, 255]];
+    const spawn = (x) => ({
+      x: x ?? Math.random() * W,
+      y: Math.random() * H,
+      s: 4 + Math.random() * 10,
+      v: 0.12 + Math.random() * 0.35,
+      wob: Math.random() * Math.PI * 2,
+      c: COLORS[Math.random() < 0.5 ? 0 : Math.random() < 0.6 ? 1 : Math.random() < 0.5 ? 2 : 3],
+    });
+    const resize = () => {
+      dpr = Math.min(2, devicePixelRatio || 1);
+      W = innerWidth; H = innerHeight;
+      cv.width = W * dpr; cv.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const n = Math.round(Math.min(90, (W * H) / 16000));
+      sq = Array.from({ length: n }, () => spawn());
+    };
+    resize();
+    addEventListener("resize", resize);
+    addEventListener("pointermove", (e) => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
+    const draw = () => {
+      ctx.clearRect(0, 0, W, H);
+      for (const p of sq) {
+        if (!still) {
+          p.x += p.v;
+          p.wob += 0.01;
+          p.y += Math.sin(p.wob) * 0.15;
+          if (p.x > W + 20) Object.assign(p, spawn(-20));
+        }
+        const t = p.x / W; // shrink and fade as it travels right
+        const size = p.s * (1 - 0.6 * Math.max(0, Math.min(1, t)));
+        const dx = p.x - mouse.x, dy = p.y - mouse.y;
+        const near = Math.max(0, 1 - Math.hypot(dx, dy) / 160);
+        const a = (0.10 + 0.22 * (1 - t)) + near * 0.6;
+        ctx.fillStyle = `rgba(${p.c[0]},${p.c[1]},${p.c[2]},${Math.min(0.9, a)})`;
+        ctx.fillRect(p.x - size / 2, p.y - size / 2, size, size);
+      }
+      if (!still) requestAnimationFrame(draw);
+    };
+    draw();
+  }
+
+  /* ---------- reveal sections on scroll ---------- */
+  if ("IntersectionObserver" in window && !still) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+    $$("main > section:not(.hero):not(.page-head)").forEach((s) => { s.classList.add("reveal"); io.observe(s); });
+  }
+
   /* ---------- connect: live MCP test ---------- */
   $("#mcpTest")?.addEventListener("click", async (e) => {
     const out = $("#mcpOut"), btn = e.currentTarget;

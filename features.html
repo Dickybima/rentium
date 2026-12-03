@@ -12,12 +12,12 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body data-page="features">
-  <div class="grid-bg" aria-hidden="true"></div>
+  <canvas class="swarm-bg" id="swarmBg" aria-hidden="true"></canvas>
 
   <header class="nav">
     <div class="container nav__inner">
       <a href="index.html" class="brand">
-        <img src="assets/logo.svg" alt="" width="28" height="28" />
+        <svg class="mark mark--nav" viewBox="190 235 875 785" width="30" height="30" aria-hidden="true"><defs><linearGradient id="mg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#c9bcff"/><stop offset="1" stop-color="#7ee8fa"/></linearGradient></defs><g fill="url(#mg)"><rect x="414" y="249" width="107" height="109" style="--d:0.22s"/><rect x="612" y="261" width="85" height="85" style="--d:0.43s"/><rect x="808" y="273" width="59" height="59" style="--d:0.64s"/><rect x="311" y="400" width="124" height="126" style="--d:0.11s"/><rect x="513" y="414" width="95" height="98" style="--d:0.33s"/><rect x="703" y="420" width="84" height="85" style="--d:0.53s"/><rect x="903" y="433" width="58" height="58" style="--d:0.74s"/><rect x="204" y="555" width="147" height="148" style="--d:0.00s"/><rect x="405" y="564" width="125" height="127" style="--d:0.21s"/><rect x="605" y="577" width="97" height="100" style="--d:0.42s"/><rect x="795" y="584" width="86" height="86" style="--d:0.63s"/><rect x="994" y="597" width="56" height="56" style="--d:0.84s"/><rect x="311" y="728" width="124" height="126" style="--d:0.11s"/><rect x="513" y="742" width="95" height="98" style="--d:0.33s"/><rect x="703" y="748" width="84" height="85" style="--d:0.53s"/><rect x="903" y="762" width="58" height="58" style="--d:0.74s"/><rect x="414" y="895" width="107" height="109" style="--d:0.22s"/><rect x="612" y="907" width="85" height="85" style="--d:0.43s"/><rect x="808" y="919" width="59" height="59" style="--d:0.64s"/></g></svg>
         <span>rentium</span>
       </a>
       <nav class="nav__links" id="navLinks">
@@ -41,9 +41,12 @@
 
   <main>
     <section class="page-head container">
-      <span class="kicker">// features</span>
-      <h1>One network. Every signal.</h1>
-      <p class="lead">Rentium's agents read the chain live and hand the answer straight to your AI assistant, your terminal or your bot. Here is exactly what each one does.</p>
+      <div class="page-head__copy">
+        <span class="kicker">features</span>
+        <h1>One network. Every signal.</h1>
+        <p class="lead">Rentium's agents read the chain live and hand the answer straight to your AI assistant, your terminal or your bot. Here is exactly what each one does.</p>
+      </div>
+      <div class="page-head__mark"><svg class="mark mark--big" viewBox="190 235 875 785" aria-hidden="true"><defs><linearGradient id="mg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#c9bcff"/><stop offset="1" stop-color="#7ee8fa"/></linearGradient></defs><g fill="url(#mg)"><rect x="414" y="249" width="107" height="109" style="--d:0.22s"/><rect x="612" y="261" width="85" height="85" style="--d:0.43s"/><rect x="808" y="273" width="59" height="59" style="--d:0.64s"/><rect x="311" y="400" width="124" height="126" style="--d:0.11s"/><rect x="513" y="414" width="95" height="98" style="--d:0.33s"/><rect x="703" y="420" width="84" height="85" style="--d:0.53s"/><rect x="903" y="433" width="58" height="58" style="--d:0.74s"/><rect x="204" y="555" width="147" height="148" style="--d:0.00s"/><rect x="405" y="564" width="125" height="127" style="--d:0.21s"/><rect x="605" y="577" width="97" height="100" style="--d:0.42s"/><rect x="795" y="584" width="86" height="86" style="--d:0.63s"/><rect x="994" y="597" width="56" height="56" style="--d:0.84s"/><rect x="311" y="728" width="124" height="126" style="--d:0.11s"/><rect x="513" y="742" width="95" height="98" style="--d:0.33s"/><rect x="703" y="748" width="84" height="85" style="--d:0.53s"/><rect x="903" y="762" width="58" height="58" style="--d:0.74s"/><rect x="414" y="895" width="107" height="109" style="--d:0.22s"/><rect x="612" y="907" width="85" height="85" style="--d:0.43s"/><rect x="808" y="919" width="59" height="59" style="--d:0.64s"/></g></svg></div>
     </section>
 
     <section class="section section--tight container">
@@ -59,7 +62,7 @@
 
     <section class="section container split">
       <div class="split__copy">
-        <span class="kicker">// swarm radar</span>
+        <span class="kicker">swarm radar</span>
         <h2>Breadth beats volume.</h2>
         <p>One whale can fake volume. Forty different wallets buying in the same fifteen minutes is a swarm. Swarm Radar reads every V2 and V3 swap on the network's DEX pools and scores each token on three things.</p>
         <ul class="checks">
@@ -85,7 +88,7 @@
 
     <section class="section container">
       <div class="section__head">
-        <span class="kicker">// rug scanner</span>
+        <span class="kicker">rug scanner</span>
         <h2>Every check, every point.</h2>
         <p>The scanner reads the contract bytecode, the holders and the pools straight from the chain, then simulates a transfer and a sell. Each red flag adds points.</p>
       </div>
@@ -116,7 +119,7 @@
 
     <section class="section container split split--rev">
       <div class="split__copy">
-        <span class="kicker">// mcp + api</span>
+        <span class="kicker">mcp + api</span>
         <h2>Built for AI assistants and bots.</h2>
         <p>The same agents are available two ways: as MCP tools for Claude, Cursor, VS Code and Windsurf, and as a JSON API for scripts, trading bots and dashboards.</p>
         <ul class="checks">
