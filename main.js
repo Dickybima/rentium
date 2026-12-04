@@ -505,4 +505,151 @@
       btn.disabled = false;
     }
   });
+
+  /* ---------- agent chat ---------- */
+  const agentLog = $("#agentLog");
+  if (agentLog) {
+    const CA_RE = /0x[0-9a-fA-F]{40}/;
+    const HIST_KEY = "rentium.agentChat";
+
+    const scroll = () => { agentLog.scrollTop = agentLog.scrollHeight; };
+    function bubble(who, html, save = true) {
+      const el = document.createElement("div");
+      el.className = `msg msg--${who}`;
+      el.innerHTML = html;
+      agentLog.appendChild(el);
+      scroll();
+      if (save) {
+        try {
+          const h = JSON.parse(sessionStorage.getItem(HIST_KEY) || "[]");
+          h.push([who, html]);
+          sessionStorage.setItem(HIST_KEY, JSON.stringify(h.slice(-40)));
+        } catch {}
+      }
+      return el;
+    }
+    const typing = (text) => bubble("bot", `<div class="typing"><i></i><i></i><i></i><span>${esc(text)}</span></div>`, false);
+
+    const HELP = `<p>I read the chain live. Try:</p>
+      <ul class="msg__list">
+        <li><b>Paste a token CA</b> (0x…) and I'll scan it: risk score, owner powers, liquidity, holders and a sell simulation.</li>
+        <li><b>"Who is buying right now?"</b> for the top swarms of the last 15 minutes.</li>
+        <li><b>"Top swarms in the last 5 minutes"</b> to change the window (5, 15, 30 or 60).</li>
+      </ul>`;
+
+    function ageText(h) { return h == null ? "unknown" : h > 48 ? `${fmt(h / 24, 1)} days` : `${fmt(h, 1)} hours`; }
+
+    function summarize(s) {
+      const c = s.checks;
+      const bad = s.flags.filter((f) => f.points > 0).sort((a, b) => b.points - a.points);
+      const contractClean = c.ownerRenounced && !(c.ownerPowers || []).length && !c.proxy;
+      const sim = c.honeypotSimulation || {};
+      let t = `<b>${esc(s.name || s.symbol || "This token")}</b> scores <b>${s.riskScore}/100</b>, <b>${esc(s.riskLevel)}</b> risk. `;
+      if (sim.sellLegOk === false) t += "The sell simulation failed: this behaves like a <b>honeypot</b>. ";
+      else if (contractClean) t += "The contract looks clean: owner renounced and no dangerous owner powers found. ";
+      else if (!c.ownerRenounced && (c.ownerPowers || []).length) t += `The owner is still active and can: ${c.ownerPowers.map(esc).join(", ").toLowerCase()}. `;
+      else if (!c.ownerRenounced) t += "Ownership is not renounced. ";
+      if (bad.length) t += `Main concerns: ${bad.slice(0, 3).map((f) => esc(f.text.charAt(0).toLowerCase() + f.text.slice(1))).join("; ")}.`;
+      else t += "No red flags found right now. That is not a guarantee, always do your own research.";
+      return t;
+    }
+
+    function scanReply(s) {
+      const c = s.checks;
+      const color = s.riskScore > 60 ? "var(--bad-c)" : s.riskScore > 30 ? "var(--warn-c)" : "var(--ok-c)";
+      const cls = { ok: "good", warn: "mid", bad: "bad" };
+      const sim = c.honeypotSimulation || {};
+      const row = (k, v) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`;
+      const top = (c.topHolders || []).slice(0, 3).map((h, i) => `${i + 1}. ${addrLink(h.address)} · ${Number(h.pct)}%`).join("<br/>");
+      return `
+        <div class="rep">
+          <div class="rep__top">
+            <div><div class="rep__sym">${esc(s.symbol || "?")}</div><div class="muted small">${esc(s.name || "")} · ${addrLink(s.token)}</div></div>
+            <div class="rep__score" style="--c:${color}"><b>${s.riskScore}</b><span>/100</span><em>${esc(s.riskLevel)}</em></div>
+          </div>
+          <p class="rep__sum">${summarize(s)}</p>
+          <div class="rep__grid">
+            <div><div class="rep__h">Token</div>
+              ${row("supply", compact(s.totalSupply))}${row("decimals", Number(s.decimals))}${row("age", ageText(c.ageHours))}${row("proxy", c.proxy ? '<span class="bad">yes</span>' : "no")}</div>
+            <div><div class="rep__h">Ownership</div>
+              ${row("owner", c.owner ? addrLink(c.owner) : "none")}${row("renounced", c.ownerRenounced ? '<span class="good">yes</span>' : '<span class="bad">no</span>')}${row("powers", (c.ownerPowers || []).length ? `<span class="bad">${c.ownerPowers.length} found</span>` : '<span class="good">none</span>')}</div>
+            <div><div class="rep__h">Liquidity</div>
+              ${row("total", `${fmt(c.liquidityHype, 1)} HYPE${c.liquidityUsd ? " · $" + fmt(c.liquidityUsd) : ""}`)}${row("pools", (c.pools || []).length)}${row("sell test", !sim.tested ? "not tested" : sim.sellLegOk == null ? "no pool" : sim.sellLegOk ? '<span class="good">passed</span>' : '<span class="bad">failed</span>')}</div>
+            <div><div class="rep__h">Holders</div>
+              ${row("top 10", (c.top10HoldersPct ?? "–") + "%")}${row("largest", (c.topHolderPct ?? "–") + "%")}<div class="rep__holders small">${top || "–"}</div></div>
+          </div>
+          <div class="rep__h">Flags</div>
+          <ul class="rep__flags">${s.flags.map((f) => `<li><span class="${cls[f.level]}">${esc(f.text)}</span><b>${f.points ? "+" + Number(f.points) : "ok"}</b></li>`).join("")}</ul>
+          <div class="rep__actions">
+            <a class="chip" href="${scanHref(s.token)}">full report</a>
+            <a class="chip" href="${EXPLORER}/address/${esc(s.token)}" target="_blank" rel="noopener">explorer</a>
+            <button class="chip" type="button" data-copy="${esc(s.token)}">copy CA</button>
+          </div>
+          <div class="muted small">scanned in ${(s.tookMs / 1000).toFixed(1)}s · not financial advice</div>
+        </div>`;
+    }
+
+    function radarReply(r) {
+      const list = r.tokens.slice(0, 5);
+      if (!list.length) return `<p>No DEX buys in the last ${r.window.minutes} minutes. Try a longer window, like "last 60 minutes".</p>`;
+      return `<p>In the last <b>${r.window.minutes} minutes</b> I saw <b>${fmt(r.totals.swaps)}</b> swaps across <b>${fmt(r.totals.activeTokens)}</b> tokens, with <b>${r.totals.swarms}</b> flagged as a swarm. Top by distinct buyers:</p>
+        <ol class="rep__radar">${list.map((t) => `<li><button type="button" class="linkish" data-ask="${esc(t.token)}">${esc(t.symbol)}</button>
+          <span>${t.uniqueBuyers} wallets · ${Math.round(t.buyRatio * 100)}% buys · score ${t.swarmScore}</span>${t.isSwarm ? '<em>SWARM</em>' : ""}</li>`).join("")}</ol>
+        <p class="muted small">Tap a token to scan it.</p>`;
+    }
+
+    // questions asked while a scan is running wait their turn instead of being dropped
+    let queue = Promise.resolve();
+    function ask(text) {
+      text = String(text || "").trim();
+      if (!text) return;
+      bubble("me", esc(text));
+      queue = queue.then(() => answer(text));
+    }
+    async function answer(text) {
+      const ca = text.match(CA_RE);
+      try {
+        if (ca) {
+          const t = typing("Scanning on-chain, 10–30 seconds…");
+          try { const s = await api("/api/scan?address=" + ca[0]); t.remove(); bubble("bot", scanReply(s)); }
+          catch (e) { t.remove(); bubble("bot", `<p>I couldn't scan <code>${esc(short(ca[0]))}</code>: ${esc(e.message)}. Make sure it's a token contract on this network.</p>`); }
+        } else if (/0x[0-9a-f]+/i.test(text)) {
+          bubble("bot", "<p>That address looks incomplete. A contract address is 0x followed by 40 characters.</p>");
+        } else if (/swarm|radar|buy|trend|hot|pump|moving|top|minute|min\b/i.test(text)) {
+          const m = Number((text.match(/(5|15|30|60)\s*(m|min)/i) || [])[1]) || 15;
+          const t = typing("Reading the latest swaps…");
+          try { const r = await api(`/api/radar?minutes=${m}&minWallets=8&limit=5`); t.remove(); bubble("bot", radarReply(r)); }
+          catch (e) { t.remove(); bubble("bot", `<p>The radar is unavailable right now (${esc(e.message)}). Try again in a moment.</p>`); }
+        } else if (/^(hi|hello|hey|gm|halo|hai)\b/i.test(text)) {
+          bubble("bot", "<p>gm. Send me a token CA and I'll tell you everything the chain knows about it.</p>" + HELP);
+        } else {
+          bubble("bot", HELP);
+        }
+      } catch (e) {
+        bubble("bot", `<p>Something went wrong: ${esc(e.message)}</p>`);
+      }
+    }
+
+    agentLog.addEventListener("click", (e) => {
+      const a = e.target.closest("[data-ask]");
+      if (a) ask(a.dataset.ask);
+      const c = e.target.closest("[data-copy]");
+      if (c) copy(c, c.dataset.copy);
+    });
+    $$("#agentChips [data-ask]").forEach((b) => b.addEventListener("click", () => ask(b.dataset.ask)));
+    $("#agentForm").addEventListener("submit", (e) => { e.preventDefault(); const i = $("#agentInput"); ask(i.value); i.value = ""; });
+    $("#agentClear").addEventListener("click", () => { try { sessionStorage.removeItem(HIST_KEY); } catch {} agentLog.innerHTML = ""; greet(); });
+
+    function greet() {
+      bubble("bot", "<p>Hi, I'm the Rentium agent. Paste any token contract and I'll scan it live: risk score, owner powers, liquidity, holders and a sell simulation.</p>", false);
+    }
+    let restored = false;
+    try {
+      const h = JSON.parse(sessionStorage.getItem(HIST_KEY) || "[]");
+      if (h.length) { greet(); h.forEach(([w, html]) => bubble(w, html, false)); restored = true; }
+    } catch {}
+    if (!restored) greet();
+    const q = new URLSearchParams(location.search).get("ca");
+    if (q) ask(q);
+  }
 })();
