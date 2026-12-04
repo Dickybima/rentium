@@ -82,7 +82,7 @@ We won't hide our own score. Check it any time on the scanner.
 
 - Official website: **rentium.network**
 - Official CA: `0xa685bf5a4a11cd2225b08f0104d6d594727d8b87`
-- Official X: [FILL IN: @handle]
+- Official X: **@Rentiumnetwork** (x.com/Rentiumnetwork)
 
 Spot the swarm. Skip the rug. Stay ahead.
 

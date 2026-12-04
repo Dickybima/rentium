@@ -122,6 +122,8 @@ Spot the swarm. Skip the rug. Stay ahead.
 
 **Try it now: rentium.network**
 
+Follow us on X: **@Rentiumnetwork**
+
 ---
 
 *Rentium provides data and risk signals, not financial advice. A low risk score is not a guarantee. Always do your own research.*

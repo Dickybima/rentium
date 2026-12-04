@@ -662,3 +662,7 @@ body::before { content: ""; position: fixed; inset: -20% -10% auto; height: 70vh
 .ca .install__copy { grid-area: copy; align-self: center; }
 @media (max-width: 420px) { .ca__addr { font-size: 11.5px; padding: 8px 10px; } }
 @media (max-width: 520px) { .ca__addr { white-space: normal; word-break: break-all; text-overflow: clip; font-size: 13px; } }
+
+/* X link in nav */
+.nav__x{padding:9px 12px;display:inline-flex;align-items:center}
+@media (max-width:640px){.nav__x{display:none}}
