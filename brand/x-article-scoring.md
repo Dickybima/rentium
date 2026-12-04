@@ -31,16 +31,14 @@ Rentium reads the contract's bytecode and looks for the functions that give an o
 
 ![](article-scoring/01-contract-powers.png)
 
-| Power | Points | Why it matters |
-|---|---|---|
-| Mint | +20 | The owner can print new tokens and dilute everyone |
-| Blacklist | +15 | The owner can block your wallet from selling |
-| Upgradeable | +15 | The code itself can be swapped for something else |
-| Ownership not renounced | +12 | A wallet still controls the contract |
-| Pause | +10 | All transfers can be frozen |
-| Fees | +10 | Buy or sell taxes can be raised |
-| Trading switch | +6 | The owner decides when trading opens |
-| Limits | +4 | Max transaction or wallet size can be changed |
+- **Mint (+20):** the owner can print new tokens and dilute everyone
+- **Blacklist (+15):** the owner can block your wallet from selling
+- **Upgradeable (+15):** the code itself can be swapped for something else
+- **Ownership not renounced (+12):** a wallet still controls the contract
+- **Pause (+10):** all transfers can be frozen
+- **Fees (+10):** buy or sell taxes can be raised
+- **Trading switch (+6):** the owner decides when trading opens
+- **Limits (+4):** max transaction or wallet size can be changed
 
 Two details matter here:
 
