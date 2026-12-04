@@ -35,6 +35,7 @@
   }
   $$("[data-mcp-url]").forEach((el) => (el.textContent = MCP_URL));
   $$("[data-copy-mcp]").forEach((b) => b.addEventListener("click", () => copy(b, MCP_URL)));
+  $$("[data-copy]").forEach((b) => b.addEventListener("click", () => copy(b, b.dataset.copy)));
 
   /* ---------- live radar data, shared by every widget on the page ---------- */
   const needsRadar = ["#ticker", "#statSwaps", "#blips", "#radarTable", "#topSwarms", "#scanSuggest", "#termBody"].some((s) => $(s));
