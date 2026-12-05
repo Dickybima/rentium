@@ -145,6 +145,46 @@ export async function batch(calls, size = RPC_KEY ? 50 : 20, concurrency = RPC_K
 export const call = (to, data, block = "latest") => rpc("eth_call", [{ to, data }, block]);
 export const ethCall = (to, data, from) => ({ method: "eth_call", params: [from ? { from, to, data } : { to, data }, "latest"] });
 
+/* ---------- Multicall3: many read calls in one eth_call ---------- */
+export const MULTICALL3 = "0xca11bde05977b3631167028862be2a173976ca11";
+const hexWord = (n) => BigInt(n).toString(16).padStart(64, "0");
+function encodeAggregate3(calls) {
+  // aggregate3((address target, bool allowFailure, bytes callData)[])
+  const tuples = calls.map(({ to, data }) => {
+    const d = data.replace(/^0x/, "");
+    const padded = d.padEnd(Math.ceil(d.length / 64) * 64, "0");
+    return to.replace(/^0x/, "").toLowerCase().padStart(64, "0") + hexWord(1) + hexWord(0x60) + hexWord(d.length / 2) + padded;
+  });
+  let head = "", body = "", off = calls.length * 32;
+  for (const t of tuples) { head += hexWord(off); body += t; off += t.length / 2; }
+  return "0x82ad56cb" + hexWord(0x20) + hexWord(calls.length) + head + body;
+}
+function decodeAggregate3(hex, n) {
+  const h = hex.replace(/^0x/, "");
+  const at = (byte) => Number(BigInt("0x" + h.slice(byte * 2, byte * 2 + 64)));
+  const arr = at(0); // offset of the array
+  const base = arr + 32;
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const t = base + at(base + i * 32);
+    const ok = at(t) === 1;
+    const b = t + at(t + 32);
+    const len = at(b);
+    out.push(ok ? "0x" + h.slice((b + 32) * 2, (b + 32 + len) * 2) : null);
+  }
+  return out;
+}
+/** Run read-only calls through Multicall3 in groups; failed calls come back as null. */
+export async function multicall(calls, group = 150) {
+  const groups = [];
+  for (let i = 0; i < calls.length; i += group) groups.push(calls.slice(i, i + group));
+  const res = await batch(groups.map((g) => ethCall(MULTICALL3, encodeAggregate3(g))), 4, 6);
+  return groups.flatMap((g, i) => {
+    if (!res[i]) return g.map(() => null);
+    try { return decodeAggregate3(res[i], g.length).map((r) => (r === "0x" ? null : r)); } catch { return g.map(() => null); }
+  });
+}
+
 /* ---------- ABI helpers ---------- */
 export const pad = (hex) => hex.replace(/^0x/, "").toLowerCase().padStart(64, "0");
 export const encAddr = (a) => pad(a);
@@ -188,8 +228,7 @@ const metaCache = new Map();
 export async function tokenMeta(addresses) {
   const need = [...new Set(addresses.map((a) => a.toLowerCase()))].filter((a) => !metaCache.has(a));
   if (need.length) {
-    const calls = need.flatMap((a) => [ethCall(a, SEL.symbol), ethCall(a, SEL.decimals), ethCall(a, SEL.name)]);
-    const res = await batch(calls);
+    const res = await multicall(need.flatMap((a) => [{ to: a, data: SEL.symbol }, { to: a, data: SEL.decimals }, { to: a, data: SEL.name }]));
     need.forEach((a, i) => {
       metaCache.set(a, {
         address: a,
@@ -207,7 +246,7 @@ const pairCache = new Map();
 export async function poolTokens(pools) {
   const need = [...new Set(pools.map((p) => p.toLowerCase()))].filter((p) => !pairCache.has(p));
   if (need.length) {
-    const res = await batch(need.flatMap((p) => [ethCall(p, SEL.token0), ethCall(p, SEL.token1)]));
+    const res = await multicall(need.flatMap((p) => [{ to: p, data: SEL.token0 }, { to: p, data: SEL.token1 }]));
     need.forEach((p, i) => {
       const t0 = toAddr(res[i * 2]), t1 = toAddr(res[i * 2 + 1]);
       pairCache.set(p, t0 && t1 && t0 !== ZERO && t1 !== ZERO ? [t0, t1] : null);

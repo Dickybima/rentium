@@ -3,7 +3,7 @@
 import {
   rpc, batch, ethCall, getLogs, SEL, TOPIC, BASES, NATIVE, WETH, USDG, ZERO, BURN, POOL_MANAGER, CHAIN, CHAIN_ID, CHAIN_NAME,
   encAddr, encUint, toBig, toAddr, topicAddr, units, decodeString, isAddress,
-  poolTokens, tokenMeta, ethPriceUsd, baseToEth, v4PoolState, blockClock,
+  poolTokens, tokenMeta, ethPriceUsd, baseToEth, v4PoolState, blockClock, multicall,
 } from "./chain.js";
 
 const WINDOW = 10_000_000; // widest block span the node accepts for a log query
@@ -180,7 +180,7 @@ export async function scanToken(address) {
     ...by((a, b) => a.n - b.n, 15),
     ...(owner ? [owner] : []),
   ])];
-  const balR = await batch(candidates.map((a) => ethCall(token, SEL.balanceOf + encAddr(a))));
+  const balR = await multicall(candidates.map((a) => ({ to: token, data: SEL.balanceOf + encAddr(a) })));
   const balances = candidates.map((a, i) => ({ address: a, balance: toBig(balR[i]) })).filter((h) => h.balance > 0n);
   balances.sort((a, b) => (b.balance > a.balance ? 1 : b.balance < a.balance ? -1 : 0));
   timing.balances = Date.now() - t - timing.logs;
