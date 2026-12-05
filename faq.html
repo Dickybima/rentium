@@ -68,7 +68,8 @@
       <details><summary>What is Rentium?</summary><p>An MCP agent network for on-chain traders. It runs agents that read the chain live, like Swarm Radar and Rug Scanner, and makes them available to AI assistants through one MCP URL, to scripts through a JSON API, and to you through this website.</p></details>
       <details><summary>Is it free?</summary><p>Yes. Swarm Radar, Rug Scanner, the MCP server and the REST API are free to use, with no account or API key.</p></details>
       <details><summary>Do I need to connect a wallet?</summary><p>No. Rentium only reads public chain data. It never asks for a wallet connection, a signature, a private key or a seed phrase.</p></details>
-      <details><summary>Which network does it read?</summary><p>The data comes from the chain Rentium is built on (chain ID 99901), with prices in HYPE and USD.</p></details>
+      <details><summary>Which network does it read?</summary><p>Robinhood Chain (chain ID 4663), an Ethereum layer 2. Prices are shown in ETH and USD. Swaps are read from Uniswap V2, V3 and V4 pools.</p></details>
+      <details><summary>Is Rentium part of Robinhood?</summary><p>No. Rentium is an independent project that reads public Robinhood Chain data. It is not affiliated with or endorsed by Robinhood.</p></details>
       <h3 class="faq__group">Swarm Radar</h3>
       <details><summary>How does Swarm Radar detect a swarm?</summary><p>It reads every swap in the network's DEX pools over a short window, counts the distinct wallets buying each token, and scores breadth, buy/sell pressure and whether buying is accelerating. A token is flagged as a swarm when enough distinct wallets buy and buys clearly outweigh sells.</p></details>
       <details><summary>Why rank by wallets instead of volume?</summary><p>Volume is easy to fake with one wallet trading back and forth. Many different wallets buying in a short window is much harder to fake and is what a real crowd looks like.</p></details>
@@ -108,13 +109,7 @@
         <a href="https://x.com/Rentiumnetwork" target="_blank" rel="noopener">X / Twitter</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a>
       </nav>
     </div>
-    <div class="container footer__bottom"><div class="ca ca--footer">
-          <span class="ca__tag">$RNTM</span>
-          <span class="ca__label">Official CA</span>
-          <code class="ca__addr" title="0xa685bf5a4a11cd2225b08f0104d6d594727d8b87">0xa685bf5a4a11cd2225b08f0104d6d594727d8b87</code>
-          <button class="install__copy" data-copy="0xa685bf5a4a11cd2225b08f0104d6d594727d8b87">copy</button>
-          <a class="ca__link" href="https://elysium.kinetiq.xyz/explorer/address/0xa685bf5a4a11cd2225b08f0104d6d594727d8b87" target="_blank" rel="noopener">explorer ↗</a>
-        </div><p class="muted">© 2026 Rentium. Data, not financial advice.</p></div>
+    <div class="container footer__bottom"><p class="muted">© 2026 Rentium. Live data from Robinhood Chain. Independent project, not affiliated with Robinhood. Data, not financial advice.</p></div>
   </footer>
 
   <script src="main.js"></script>

@@ -29,7 +29,7 @@ async function radar() {
   console.log(bold(`Swarm Radar`) + dim(`  last ${d.window.minutes} min · ${d.totals.swaps} token swaps · ${d.totals.activeTokens} tokens · ${d.totals.swarms} swarm(s)`));
   for (const t of d.tokens) {
     const tag = t.isSwarm ? red("SWARM") : "     ";
-    console.log(`${tag} ${String(t.swarmScore).padStart(3)}  ${bold(t.symbol.padEnd(10))} ${String(t.uniqueBuyers).padStart(3)} wallets  ${t.buys}/${t.sells} buys/sells  ${t.buyVolumeHype.toFixed(1)} HYPE  ${dim(t.token)}`);
+    console.log(`${tag} ${String(t.swarmScore).padStart(3)}  ${bold(t.symbol.padEnd(10))} ${String(t.uniqueBuyers).padStart(3)} wallets  ${t.buys}/${t.sells} buys/sells  ${t.buyVolumeEth.toFixed(2)} ETH  ${dim(t.token)}`);
   }
 }
 

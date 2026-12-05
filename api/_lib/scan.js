@@ -1,10 +1,13 @@
-// Rug Scanner: on-chain risk checks for an Elysium token, combined into a 0–100 score
+// Rug Scanner: on-chain risk checks for a Robinhood Chain token, combined into a 0–100 score
 // (0 = no red flags found, 100 = almost certainly unsafe). Everything is read from the chain.
 import {
-  rpc, batch, ethCall, SEL, TOPIC, BASES, WHYPE, USDC, ZERO, BURN,
+  rpc, batch, ethCall, getLogs, SEL, TOPIC, BASES, NATIVE, WETH, USDG, ZERO, BURN, POOL_MANAGER, CHAIN, CHAIN_ID, CHAIN_NAME,
   encAddr, encUint, toBig, toAddr, topicAddr, units, decodeString, isAddress,
-  poolTokens, tokenMeta, hypePriceUsd, blockClock,
-} from "./elysium.js";
+  poolTokens, tokenMeta, ethPriceUsd, baseToEth, v4PoolState, blockClock,
+} from "./chain.js";
+
+const WINDOW = 10_000_000; // widest block span the node accepts for a log query
+const padTopic = (a) => "0x" + a.slice(2).padStart(64, "0");
 
 const EIP1967_IMPL = "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc";
 const EIP1967_BEACON = "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50";
@@ -36,45 +39,85 @@ function selectorsIn(code) {
   return set;
 }
 
-/** Block the contract was deployed in, by binary search over historical eth_getCode. */
-async function creationBlock(token, head) {
-  // 8-way search: each round probes 7 heights at once, so ~8 rounds instead of ~24 sequential calls.
-  let lo = 0, hi = head;
-  while (hi - lo > 1) {
-    const step = (hi - lo) / 8;
-    const probes = Array.from({ length: 7 }, (_, i) => Math.floor(lo + step * (i + 1))).filter((b, i, a) => b > lo && b < hi && a.indexOf(b) === i);
-    if (!probes.length) break;
-    const codes = await batch(probes.map((b) => ({ method: "eth_getCode", params: [token, "0x" + b.toString(16)] })), 7, 1);
-    let newLo = lo, newHi = hi;
-    for (let i = 0; i < probes.length; i++) {
-      if (codes[i] && codes[i] !== "0x") { newHi = probes[i]; break; }
-      newLo = probes[i];
+/** Run a log filter over the whole chain in node-sized windows (newest first), a few at a time. */
+async function wholeChain(filter, head, floor = 0) {
+  const wins = [];
+  for (let b = head; b >= floor; b -= WINDOW) wins.push([Math.max(floor, b - WINDOW + 1), b]);
+  const out = [];
+  let tooBig = false;
+  await Promise.all(wins.map(async ([a, b]) => {
+    try {
+      out.push(...await rpc("eth_getLogs", [{ ...filter, fromBlock: "0x" + a.toString(16), toBlock: "0x" + b.toString(16) }]));
+    } catch (e) {
+      // too many matches or a node timeout on a very busy token: keep what the other windows found
+      if (e.tooBig || /timed out|timeout/i.test(e.message || "")) tooBig = true; else throw e;
     }
-    lo = newLo; hi = newHi;
-  }
-  return hi;
+  }));
+  return { logs: out, tooBig };
 }
 
-/** Transfer logs from the first hours after deployment and the most recent hours. */
+/** First block the token minted in (the public node keeps no historical state, so we use the mint logs). */
+async function firstMintBlock(token, head) {
+  const { logs } = await wholeChain({ address: token, topics: [TOPIC.transfer, padTopic(ZERO)] }, head);
+  return logs.length ? Math.min(...logs.map((l) => Number(BigInt(l.blockNumber)))) : null;
+}
+
+/** Transfer logs: the whole history when it fits a sensible budget, else the first and latest stretches. */
 async function transferSample(token, head, span = 150000) {
   const filter = { address: token, topics: [TOPIC.transfer] };
-  async function range(a, b, depth = 0) {
-    try {
-      return await rpc("eth_getLogs", [{ ...filter, fromBlock: "0x" + a.toString(16), toBlock: "0x" + b.toString(16) }]);
-    } catch (e) {
-      if (e.code !== -32005 || depth > 6 || a >= b) return [];
-      // too many logs: keep the half nearest the edge we care about
-      const m = Math.floor((a + b) / 2);
-      return depth % 2 === 0 ? range(a, m, depth + 1) : range(m + 1, b, depth + 1);
+  const born = (await firstMintBlock(token, head)) ?? Math.max(0, head - WINDOW);
+  try {
+    const logs = await getLogs(filter, born, head, WINDOW, { calls: 40 });
+    return { logs, firstBlock: born, complete: true };
+  } catch {
+    // too many logs: halve the range, keeping the half nearest the edge we care about
+    async function range(a, b, late, depth = 0) {
+      try {
+        return await rpc("eth_getLogs", [{ ...filter, fromBlock: "0x" + a.toString(16), toBlock: "0x" + b.toString(16) }]);
+      } catch (e) {
+        if (!e.tooBig || depth > 16 || a >= b) return [];
+        const m = Math.floor((a + b) / 2);
+        return late ? range(m + 1, b, late, depth + 1) : range(a, m, late, depth + 1);
+      }
     }
+    const [early, late] = await Promise.all([range(born, Math.min(head, born + span), false), range(Math.max(born, head - span), head, true)]);
+    return { logs: [...early, ...late], firstBlock: born, complete: false };
   }
-  // Small histories fit in one query (the RPC caps a query at 10,000 logs): take all of it.
-  const whole = rpc("eth_getLogs", [{ ...filter, fromBlock: "0x0", toBlock: "0x" + head.toString(16) }]).catch(() => null);
-  const [born, all] = await Promise.all([creationBlock(token, head), whole]);
-  if (all) return { logs: all, firstBlock: born, complete: true };
-  const [early, late] = await Promise.all([range(born, born + span), range(head - span, head)]);
-  return { logs: [...early, ...late], firstBlock: born, complete: false };
 }
+
+/** Uniswap V4 liquidity for the token: pools pairing it with ETH, WETH or USDG, valued at the deepest pool's price. */
+async function v4Pools(token, head, floor, price, pmBalance) {
+  // pool keys sort their currencies by address, so each base pairing has exactly one topic layout.
+  // Old tokens can have hundreds of pools across months of blocks: look back 3 windows at most, within a time budget.
+  floor = Math.max(floor, head - 3 * WINDOW);
+  const search = Promise.all([NATIVE, WETH, USDG].map((b) => {
+    const [c0, c1] = BigInt(b) < BigInt(token) ? [b, token] : [token, b];
+    return wholeChain({ address: POOL_MANAGER, topics: [TOPIC.initV4, null, padTopic(c0), padTopic(c1)] }, head, floor);
+  }));
+  const found = await Promise.race([search, new Promise((r) => setTimeout(() => r(null), 15_000))]);
+  if (!found) return [{ pool: POOL_MANAGER, version: "v4", pools: null, pairedWith: "?", pairedToken: null, pairedAmount: null, liquidityEth: null }];
+  const keys = found.flatMap((f) => f.logs).map((l) => ({ id: l.topics[1], c0: topicAddr(l.topics[2]), c1: topicAddr(l.topics[3]) }));
+  if (!keys.length) return [];
+  const state = await v4PoolState(keys.map((k) => k.id));
+  // Price from the deepest base-paired pool; value = the token amount really sitting in the
+  // PoolManager at that price (virtual reserves of concentrated ranges would overstate it).
+  const deepest = keys.filter((k) => state[k.id].sqrtPriceX96 > 0n).sort((a, b) => (state[b.id].liquidity > state[a.id].liquidity ? 1 : -1))[0];
+  if (!deepest) return [];
+  const sp = Number(state[deepest.id].sqrtPriceX96) / 2 ** 96;
+  const tokenIs0 = deepest.c0 === token;
+  const base = tokenIs0 ? deepest.c1 : deepest.c0;
+  const baseDec = base === USDG ? 6 : 18;
+  const rawPrice = tokenIs0 ? sp * sp : 1 / (sp * sp); // base raw units per token raw unit
+  const tokenRaw = Number(pmBalance);
+  const baseAmount = (tokenRaw * rawPrice) / 10 ** baseDec;
+  const eth = base === USDG ? (price ? baseAmount / price : 0) : baseAmount;
+  return [{
+    pool: POOL_MANAGER, version: "v4", pools: keys.length,
+    pairedWith: base === NATIVE ? "ETH" : base === WETH ? "WETH" : "USDG", pairedToken: base,
+    pairedAmount: Number(baseAmount.toFixed(4)), liquidityEth: Number(eth.toFixed(4)),
+  }];
+}
+
 
 export async function scanToken(address) {
   if (!isAddress(address)) throw Object.assign(new Error("Not a valid address"), { status: 400 });
@@ -88,7 +131,7 @@ export async function scanToken(address) {
     { method: "eth_getStorageAt", params: [token, EIP1967_IMPL, "latest"] },
     { method: "eth_getStorageAt", params: [token, EIP1967_BEACON, "latest"] },
   ]);
-  if (!code || code === "0x") throw Object.assign(new Error("No contract at this address on Elysium"), { status: 404 });
+  if (!code || code === "0x") throw Object.assign(new Error(`No contract at this address on ${CHAIN_NAME}`), { status: 404 });
   if (!supR || !decR) throw Object.assign(new Error("This contract is not an ERC-20 token"), { status: 422 });
 
   const decimals = Number(toBig(decR));
@@ -142,11 +185,11 @@ export async function scanToken(address) {
   balances.sort((a, b) => (b.balance > a.balance ? 1 : b.balance < a.balance ? -1 : 0));
   timing.balances = Date.now() - t - timing.logs;
 
-  // Which of the big holders are liquidity pools?
+  // Which of the big holders are liquidity pools? (V2/V3 pool contracts, or the V4 PoolManager)
   const top = balances.slice(0, 30);
-  const pairs = await poolTokens(top.map((h) => h.address));
+  const pairs = await poolTokens(top.map((h) => h.address).filter((a) => a !== POOL_MANAGER));
   const pools = top.filter((h) => pairs[h.address] && pairs[h.address].includes(token));
-  const price = await hypePriceUsd();
+  const price = await ethPriceUsd();
 
   const poolInfo = [];
   if (pools.length) {
@@ -157,11 +200,18 @@ export async function scanToken(address) {
       const other = others[i];
       const m = meta[other] || { symbol: "?", decimals: 18 };
       const amount = units(toBig(otherBal[i]), m.decimals);
-      const hype = other === WHYPE ? amount : other === USDC && price ? amount / price : null;
-      poolInfo.push({ pool: p.address, pairedWith: m.symbol, pairedToken: other, pairedAmount: Number(amount.toFixed(4)), liquidityHype: hype === null ? null : Number(hype.toFixed(4)) });
+      const eth = BASES.has(other) ? baseToEth(other, toBig(otherBal[i]), price) : null;
+      poolInfo.push({ pool: p.address, version: "v2/v3", pairedWith: m.symbol, pairedToken: other, pairedAmount: Number(amount.toFixed(4)), liquidityEth: eth === null ? null : Number(eth.toFixed(4)) });
     });
   }
-  const liquidityHype = poolInfo.reduce((s, p) => s + (p.liquidityHype || 0), 0);
+  const pmHolder = top.find((h) => h.address === POOL_MANAGER);
+  if (pmHolder) {
+    t = Date.now();
+    poolInfo.push(...await v4Pools(token, clock.head, sample.firstBlock, price, pmHolder.balance).catch(() => []));
+    timing.v4 = Date.now() - t;
+  }
+  const liquidityEth = poolInfo.reduce((s, p) => s + (p.liquidityEth || 0), 0);
+  const hasPool = pools.length > 0 || poolInfo.some((p) => p.version === "v4");
 
   // V2-style pools: how much of the LP supply is burned?
   let lpBurnedPct = null;
@@ -179,7 +229,7 @@ export async function scanToken(address) {
   }
 
   // Concentration, ignoring pools, burn addresses and the token contract itself.
-  const poolSet = new Set(pools.map((p) => p.address));
+  const poolSet = new Set([...pools.map((p) => p.address), POOL_MANAGER]);
   const burned = balances.filter((h) => BURN.has(h.address)).reduce((s, h) => s + h.balance, 0n);
   const circulating = totalSupply - burned;
   const wallets = balances.filter((h) => !poolSet.has(h.address) && !BURN.has(h.address) && h.address !== token);
@@ -194,7 +244,7 @@ export async function scanToken(address) {
   if (tester) {
     const amount = tester.balance / 100n || 1n;
     const fresh = "0x" + "5e11".padEnd(40, "0");
-    const toPool = pools[0]?.address;
+    const toPool = pools[0]?.address || (pmHolder ? POOL_MANAGER : undefined);
     const r = await batch([
       ethCall(token, SEL.transfer + encAddr(fresh) + encUint(amount), tester.address),
       ...(toPool ? [ethCall(token, SEL.transfer + encAddr(toPool) + encUint(amount), tester.address)] : []),
@@ -219,9 +269,12 @@ export async function scanToken(address) {
     else flags.push({ level: "ok", text: `${p.label} (but owner is renounced)`, points: 0 });
   }
 
-  if (!pools.length) add(25, "bad", "No liquidity pool found among the largest holders");
-  else if (liquidityHype < 50) add(15, "warn", `Thin liquidity: ${liquidityHype.toFixed(1)} HYPE`);
-  else flags.push({ level: "ok", text: `Liquidity ${liquidityHype.toFixed(1)} HYPE across ${pools.length} pool(s)`, points: 0 });
+  const nPools = poolInfo.reduce((n, p) => n + (p.pools || 1), 0) || (pmHolder ? 1 : 0);
+  const v4Unmeasured = poolInfo.some((p) => p.version === "v4" && p.liquidityEth == null);
+  if (!hasPool && !pmHolder) add(25, "bad", "No liquidity pool found among the largest holders");
+  else if (v4Unmeasured && liquidityEth < 2) flags.push({ level: "ok", text: "Liquidity found in Uniswap V4 (value not measured in time)", points: 0 });
+  else if (liquidityEth < 2) add(15, "warn", `Thin liquidity: ${liquidityEth.toFixed(2)} ETH`);
+  else flags.push({ level: "ok", text: `Liquidity ${liquidityEth.toFixed(1)} ETH across ${nPools} pool(s)`, points: 0 });
 
   if (top10Pct > 50) add(20, "bad", `Top 10 wallets hold ${top10Pct.toFixed(1)}%`);
   else if (top10Pct > 30) add(10, "warn", `Top 10 wallets hold ${top10Pct.toFixed(1)}%`);
@@ -235,11 +288,14 @@ export async function scanToken(address) {
   }
 
   score = Math.min(100, score);
+  // age from the first mint's block timestamp (blocks are produced on demand, so counts mislead)
+  const firstBlk = await rpc("eth_getBlockByNumber", ["0x" + sample.firstBlock.toString(16), false]).catch(() => null);
+  const ageHours = firstBlk ? Number(((clock.ts - Number(BigInt(firstBlk.timestamp))) / 3600).toFixed(1)) : null;
   const level = score > 60 ? "HIGH" : score > 30 ? "MEDIUM" : "LOW";
 
   return {
-    chain: "elysium",
-    chainId: 99901,
+    chain: CHAIN,
+    chainId: CHAIN_ID,
     token,
     name: decodeString(nameR),
     symbol: decodeString(symR),
@@ -255,15 +311,15 @@ export async function scanToken(address) {
       roleBasedAdmin: roles,
       ownerPowers: powers.map((p) => p.label),
       pools: poolInfo,
-      liquidityHype: Number(liquidityHype.toFixed(4)),
-      liquidityUsd: price ? Number((liquidityHype * price).toFixed(2)) : null,
+      liquidityEth: Number(liquidityEth.toFixed(4)),
+      liquidityUsd: price ? Number((liquidityEth * price).toFixed(2)) : null,
       lpBurnedPct,
       top10HoldersPct: top10Pct,
       topHolderPct,
       topHolders: top10.map((h) => ({ address: h.address, pct: pct(h.balance) })),
       honeypotSimulation: sim,
       deployedBlock: sample.firstBlock,
-      ageHours: Number((((clock.head - sample.firstBlock) * clock.v) / 3600).toFixed(1)),
+      ageHours,
       holderCoverage: sample.complete ? "full history" : "earliest and latest transfers",
     },
     tookMs: Date.now() - started,

@@ -1,6 +1,6 @@
-// GET /api/radar?minutes=15&minWallets=8&limit=15  →  Swarm Radar ranking from live Elysium swaps.
+// GET /api/radar?minutes=15&minWallets=8&limit=15  →  Swarm Radar ranking from live Robinhood Chain swaps.
 import { swarmRadar } from "./_lib/radar.js";
-import { send } from "./_lib/elysium.js";
+import { send } from "./_lib/chain.js";
 
 export default async function handler(req, res) {
   if (req.method === "OPTIONS") return send(res, 204, {});

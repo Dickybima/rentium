@@ -11,7 +11,7 @@
   const ago = (s) => (s < 60 ? `${s}s ago` : s < 3600 ? `${Math.round(s / 60)}m ago` : `${(s / 3600).toFixed(1)}h ago`);
   const ORIGIN = location.origin.startsWith("http") ? location.origin : "https://www.rentium.network";
   const MCP_URL = ORIGIN + "/api/mcp";
-  const EXPLORER = "https://elysium.kinetiq.xyz/explorer";
+  const EXPLORER = "https://robinhoodchain.blockscout.com";
   const PAGE = document.body.dataset.page || "home";
   const scanHref = (addr) => `scanner.html?scan=${addr}`;
   const addrLink = (a, label) => `<a href="${EXPLORER}/address/${esc(a)}" target="_blank" rel="noopener">${esc(label || short(a))}</a>`;
@@ -67,12 +67,12 @@
   /* ---------- ticker ---------- */
   if ($("#ticker")) onRadar((r) => {
     const items = [
-      `<span><b>HYPE</b> <em>$${fmt(r.hypeUsd || 0, 2)}</em></span>`,
+      `<span><b>ETH</b> <em>$${fmt(r.ethUsd || 0, 2)}</em></span>`,
       `<span><b>BLOCK</b> <em>#${fmt(r.window.toBlock)}</em></span>`,
       ...r.tokens.slice(0, 15).map((t) =>
         t.isSwarm
           ? `<span><b>SWARM</b> ${esc(t.symbol)} <em>· ${t.uniqueBuyers} wallets / ${r.window.minutes}m · score ${t.swarmScore}</em></span>`
-          : `<span><b>${esc(t.symbol)}</b> <em>· ${t.buys} buys / ${t.sells} sells · ${fmt(t.buyVolumeHype, 1)} HYPE in</em></span>`
+          : `<span><b>${esc(t.symbol)}</b> <em>· ${t.buys} buys / ${t.sells} sells · ${fmt(t.buyVolumeEth, 2)} ETH in</em></span>`
       ),
     ].join("");
     $("#ticker").innerHTML = items + items;
@@ -94,7 +94,7 @@
     countTo($("#statSwaps"), r.totals.swaps);
     countTo($("#statTokens"), r.totals.activeTokens);
     countTo($("#statSwarms"), r.totals.swarms);
-    countTo($("#statHype"), r.hypeUsd || 0, 2, "$");
+    countTo($("#statHype"), r.ethUsd || 0, 2, "$");
     if ($("#statBlock")) $("#statBlock").textContent = "#" + fmt(r.window.toBlock);
   });
 
@@ -106,7 +106,7 @@
         <div class="swarm-card__sym">${esc(t.symbol)}</div>
         <div class="swarm-card__score"><b>${t.swarmScore}</b><span>/100</span></div>
         <div class="bar"><i style="width:${t.swarmScore}%"></i></div>
-        <div class="swarm-card__meta">${t.uniqueBuyers} wallets · ${t.buys}/${t.sells} buys/sells · ${fmt(t.buyVolumeHype, 1)} HYPE</div>
+        <div class="swarm-card__meta">${t.uniqueBuyers} wallets · ${t.buys}/${t.sells} buys/sells · ${fmt(t.buyVolumeEth, 2)} ETH</div>
       </a>`).join("") || '<div class="empty">No token swaps in this window.</div>';
   });
 
@@ -148,7 +148,7 @@
             const s = await api("/api/scan?address=" + pick.token);
             wait.innerHTML = `<span class="t-mut">- ${esc(s.symbol)}: ${s.flags.length} checks in ${(s.tookMs / 1000).toFixed(1)}s</span>`;
             line(`  ownership       ${s.checks.ownerRenounced ? "renounced" : "owner active"}`);
-            line(`  liquidity       ${fmt(s.checks.liquidityHype, 1)} HYPE`);
+            line(`  liquidity       ${fmt(s.checks.liquidityEth, 2)} ETH`);
             line(`  top 10 holders  ${s.checks.top10HoldersPct}%`);
             line(`  sell sim        ${s.checks.honeypotSimulation.sellLegOk === false ? "blocked" : s.checks.honeypotSimulation.tested ? "ok" : "n/a"}`);
             line(`  <b>risk score</b>      <b>${s.riskScore}/100 · ${s.riskLevel}</b>`);
@@ -186,7 +186,7 @@
       <li>
         <a class="feed__item" href="${scanHref(t.token)}">
           <b>${esc(t.symbol)}</b> <span class="${t.isSwarm ? "hot" : ""}">${t.isSwarm ? "SWARM " : ""}score ${t.swarmScore}</span>
-          <small>${t.uniqueBuyers} wallets · ${t.buys} buys / ${t.sells} sells · ${fmt(t.buyVolumeHype, 1)} HYPE</small>
+          <small>${t.uniqueBuyers} wallets · ${t.buys} buys / ${t.sells} sells · ${fmt(t.buyVolumeEth, 2)} ETH</small>
         </a>
       </li>`).join("") || "<li><small>No token swaps in this window.</small></li>";
   });
@@ -213,8 +213,8 @@
           <td class="num">${t.sells}</td>
           <td class="num">${Math.round(t.buyRatio * 100)}%</td>
           <td class="num">${t.acceleration.toFixed(2)}</td>
-          <td class="num">${fmt(t.buyVolumeHype, 1)}</td>
-          <td class="num">${fmt(t.sellVolumeHype, 1)}</td>
+          <td class="num">${fmt(t.buyVolumeEth, 2)}</td>
+          <td class="num">${fmt(t.sellVolumeEth, 2)}</td>
           <td class="num muted">${ago(t.lastSeconds)}</td>
           <td><a class="btn btn--ghost btn--sm" href="${scanHref(t.token)}">Scan</a></td>
         </tr>`).join("") || '<tr><td colspan="12" class="empty">No token swaps in this window.</td></tr>';
@@ -293,9 +293,9 @@
       kv("owner", c.owner ? addrLink(c.owner) : "none") + kv("renounced", yes(c.ownerRenounced)) + kv("admin roles", c.roleBasedAdmin ? '<span class="bad">yes</span>' : '<span class="good">no</span>') +
       `<ul class="powers">${ALL_POWERS.map((p) => `<li class="${owned.has(p) ? "bad" : "good"}"><span>${owned.has(p) ? "found" : "not found"}</span>${p}</li>`).join("")}</ul>`);
     fill("#dLiq",
-      kv("total", `${fmt(c.liquidityHype, 1)} HYPE${c.liquidityUsd ? " · $" + fmt(c.liquidityUsd) : ""}`) +
-      kv("pools", (c.pools || []).length) + kv("LP burned", c.lpBurnedPct != null ? Number(c.lpBurnedPct) + "%" : "n/a (V3 or unknown)") +
-      ((c.pools || []).length ? `<div class="mini-table">${c.pools.map((p) => `<div><span>${addrLink(p.pool)} · ${esc(p.pairedWith)}</span><b>${fmt(p.liquidityHype, 1)} HYPE</b></div>`).join("")}</div>` : ""));
+      kv("total", `${fmt(c.liquidityEth, 2)} ETH${c.liquidityUsd ? " · $" + fmt(c.liquidityUsd) : ""}`) +
+      kv("pools", (c.pools || []).reduce((n, p) => n + (p.pools || 1), 0)) + kv("LP burned", c.lpBurnedPct != null ? Number(c.lpBurnedPct) + "%" : "n/a (V3 or unknown)") +
+      ((c.pools || []).length ? `<div class="mini-table">${c.pools.map((p) => `<div><span>${p.version === "v4" ? `${addrLink(p.pool, "Uniswap V4")} · ${Number(p.pools || 1)} pool(s) · ${esc(p.pairedWith)}` : `${addrLink(p.pool)} · ${esc(p.pairedWith)}`}</span><b>${p.liquidityEth == null ? "–" : fmt(p.liquidityEth, 2) + " ETH"}</b></div>`).join("")}</div>` : ""));
     const sim = c.honeypotSimulation || {};
     fill("#dSim", sim.tested
       ? kv("tested from", addrLink(sim.from)) + kv("transfer to new wallet", yes(sim.transferOk, "passed", "failed")) + kv("sell into pool", sim.sellLegOk == null ? "no pool" : yes(sim.sellLegOk, "passed", "failed"))
@@ -574,7 +574,7 @@
             <div><div class="rep__h">Ownership</div>
               ${row("owner", c.owner ? addrLink(c.owner) : "none")}${row("renounced", c.ownerRenounced ? '<span class="good">yes</span>' : '<span class="bad">no</span>')}${row("powers", (c.ownerPowers || []).length ? `<span class="bad">${c.ownerPowers.length} found</span>` : '<span class="good">none</span>')}</div>
             <div><div class="rep__h">Liquidity</div>
-              ${row("total", `${fmt(c.liquidityHype, 1)} HYPE${c.liquidityUsd ? " · $" + fmt(c.liquidityUsd) : ""}`)}${row("pools", (c.pools || []).length)}${row("sell test", !sim.tested ? "not tested" : sim.sellLegOk == null ? "no pool" : sim.sellLegOk ? '<span class="good">passed</span>' : '<span class="bad">failed</span>')}</div>
+              ${row("total", `${fmt(c.liquidityEth, 2)} ETH${c.liquidityUsd ? " · $" + fmt(c.liquidityUsd) : ""}`)}${row("pools", (c.pools || []).reduce((n, p) => n + (p.pools || 1), 0))}${row("sell test", !sim.tested ? "not tested" : sim.sellLegOk == null ? "no pool" : sim.sellLegOk ? '<span class="good">passed</span>' : '<span class="bad">failed</span>')}</div>
             <div><div class="rep__h">Holders</div>
               ${row("top 10", (c.top10HoldersPct ?? "–") + "%")}${row("largest", (c.topHolderPct ?? "–") + "%")}<div class="rep__holders small">${top || "–"}</div></div>
           </div>

@@ -55,7 +55,7 @@
     <section class="container legal docs">
     <span class="kicker">docs</span>
     <h1>Rentium docs</h1>
-    <p>Rentium exposes two live agents, Swarm Radar and Rug Scanner, as an MCP server and as a plain JSON API. Both are free to use, with no account or API key. Data is read directly from chain 99901.</p>
+    <p>Rentium exposes two live agents, Swarm Radar and Rug Scanner, as an MCP server and as a plain JSON API. Both are free to use, with no account or API key. Data is read directly from Robinhood Chain (chain ID 4663).</p>
 
     <h2>MCP server</h2>
     <p>Endpoint (Streamable HTTP, stateless JSON-RPC over POST):</p>
@@ -85,16 +85,16 @@
     <h2>REST API</h2>
     <h3>GET /api/radar</h3>
     <pre><code>curl "https://www.rentium.network/api/radar?minutes=15&amp;minWallets=8&amp;limit=15"</code></pre>
-    <p>Returns the window (blocks, block time), the HYPE price in USD, totals (token swaps, active tokens, swarms) and <code>tokens[]</code> with <code>swarmScore</code>, <code>isSwarm</code>, <code>uniqueBuyers</code>, <code>buys</code>, <code>sells</code>, <code>buyRatio</code>, <code>acceleration</code>, buy/sell volume in HYPE and the pools. Cached for 20 seconds.</p>
+    <p>Returns the window (blocks, block time), the ETH price in USD (<code>ethUsd</code>), totals (token swaps, active tokens, swarms) and <code>tokens[]</code> with <code>swarmScore</code>, <code>isSwarm</code>, <code>uniqueBuyers</code>, <code>buys</code>, <code>sells</code>, <code>buyRatio</code>, <code>acceleration</code>, buy/sell volume in HYPE and the pools. Cached for 20 seconds.</p>
     <h3>GET /api/scan?address=0x…</h3>
     <pre><code>curl "https://www.rentium.network/api/scan?address=0xYourToken"</code></pre>
     <p>Returns <code>riskScore</code>, <code>riskLevel</code> (LOW ≤ 30, MEDIUM ≤ 60, HIGH), <code>flags[]</code> and <code>checks</code>: owner, proxy, owner powers, pools, liquidity, LP burned, holder concentration, honeypot simulation and token age. Cached for 5 minutes. Errors: 400 bad address, 404 no contract, 422 not an ERC-20 token.</p>
 
     <h2>How the scores work</h2>
     <h3>Swarm score</h3>
-    <p>Every V2 and V3 swap in the window is read. A buy is a swap where the pool pays out the token against WHYPE or USDC; the buyer is the swap recipient. The score mixes breadth (unique buyers), buy pressure (buys vs sells) and acceleration (last third of the window vs the first two thirds). Pressure and acceleration only count fully once enough wallets are in. A token is a swarm when unique buyers reach <code>minWallets</code> and at least 60% of swaps are buys.</p>
+    <p>Every V2 and V3 swap in the window is read. A buy is a swap where the pool pays out the token against ETH, WETH or USDG; the buyer is the wallet that receives the tokens. Uniswap V2 and V3 pools are read from their Swap events, Uniswap V4 from token flows through the PoolManager. The score mixes breadth (unique buyers), buy pressure (buys vs sells) and acceleration (last third of the window vs the first two thirds). Pressure and acceleration only count fully once enough wallets are in. A token is a swarm when unique buyers reach <code>minWallets</code> and at least 60% of swaps are buys.</p>
     <h3>Risk score</h3>
-    <p>Points are added for: an active owner or admin roles, owner powers found in the bytecode (mint, blacklist, pause, fee changes, limits, trading switch, upgrades), no pool or under 50 HYPE of liquidity, top 10 wallets holding over 30% or 50%, a single wallet over 20%, and a failed transfer or sell simulation. The total is capped at 100. Swaps through routers other than the pool recipient may be attributed to the router.</p>
+    <p>Points are added for: an active owner or admin roles, owner powers found in the bytecode (mint, blacklist, pause, fee changes, limits, trading switch, upgrades), no pool or under 2 ETH of liquidity, top 10 wallets holding over 30% or 50%, a single wallet over 20%, and a failed transfer or sell simulation. The total is capped at 100. Swaps through routers other than the pool recipient may be attributed to the router.</p>
 
     <h2>Limits</h2>
     <p>The beta runs on the public RPC, which rate-limits bursts, so a scan may occasionally be slow or fail; try again. Results are data, not financial advice.</p>
@@ -122,13 +122,7 @@
         <a href="https://x.com/Rentiumnetwork" target="_blank" rel="noopener">X / Twitter</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a>
       </nav>
     </div>
-    <div class="container footer__bottom"><div class="ca ca--footer">
-          <span class="ca__tag">$RNTM</span>
-          <span class="ca__label">Official CA</span>
-          <code class="ca__addr" title="0xa685bf5a4a11cd2225b08f0104d6d594727d8b87">0xa685bf5a4a11cd2225b08f0104d6d594727d8b87</code>
-          <button class="install__copy" data-copy="0xa685bf5a4a11cd2225b08f0104d6d594727d8b87">copy</button>
-          <a class="ca__link" href="https://elysium.kinetiq.xyz/explorer/address/0xa685bf5a4a11cd2225b08f0104d6d594727d8b87" target="_blank" rel="noopener">explorer ↗</a>
-        </div><p class="muted">© 2026 Rentium. Data, not financial advice.</p></div>
+    <div class="container footer__bottom"><p class="muted">© 2026 Rentium. Live data from Robinhood Chain. Independent project, not affiliated with Robinhood. Data, not financial advice.</p></div>
   </footer>
 
   <script src="main.js"></script>

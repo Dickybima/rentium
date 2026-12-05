@@ -11,7 +11,7 @@ const TOOLS = [
     name: "swarm_radar",
     title: "Swarm Radar",
     description:
-      "Find tokens on the Elysium network that many distinct wallets are buying right now. Reads live DEX swaps and returns tokens ranked by swarm score (unique buyers, buy/sell ratio, acceleration).",
+      "Find tokens on Robinhood Chain that many distinct wallets are buying right now. Reads live DEX swaps and returns tokens ranked by swarm score (unique buyers, buy/sell ratio, acceleration).",
     inputSchema: {
       type: "object",
       properties: {
@@ -23,17 +23,17 @@ const TOOLS = [
     annotations: { readOnlyHint: true, openWorldHint: true },
     run: (a) => swarmRadar({ minutes: a.minutes ?? 15, minWallets: a.minWallets ?? 8, limit: a.limit ?? 10 }),
     summary: (r) =>
-      `Swarm Radar, last ${r.window.minutes} min on Elysium: ${r.totals.swaps} token swaps, ${r.totals.activeTokens} active tokens, ${r.totals.swarms} swarm(s).\n` +
-      r.tokens.map((t, i) => `${i + 1}. ${t.symbol} (${t.token}) score ${t.swarmScore}${t.isSwarm ? " SWARM" : ""}: ${t.uniqueBuyers} unique buyers, ${t.buys} buys / ${t.sells} sells, ${t.buyVolumeHype} HYPE bought`).join("\n"),
+      `Swarm Radar, last ${r.window.minutes} min on Robinhood Chain: ${r.totals.swaps} token swaps, ${r.totals.activeTokens} active tokens, ${r.totals.swarms} swarm(s).\n` +
+      r.tokens.map((t, i) => `${i + 1}. ${t.symbol} (${t.token}) score ${t.swarmScore}${t.isSwarm ? " SWARM" : ""}: ${t.uniqueBuyers} unique buyers, ${t.buys} buys / ${t.sells} sells, ${t.buyVolumeEth} ETH bought`).join("\n"),
   },
   {
     name: "scan_token",
     title: "Rug Scanner",
     description:
-      "Run on-chain rug checks on an Elysium token contract: ownership, owner powers (mint, blacklist, pause, fees, upgrades), liquidity pools, holder concentration and a transfer/sell simulation. Returns a 0-100 risk score (higher is riskier). Takes 10-30 seconds.",
+      "Run on-chain rug checks on a Robinhood Chain token contract: ownership, owner powers (mint, blacklist, pause, fees, upgrades), liquidity pools, holder concentration and a transfer/sell simulation. Returns a 0-100 risk score (higher is riskier). Takes 10-30 seconds.",
     inputSchema: {
       type: "object",
-      properties: { address: { type: "string", description: "Token contract address (0x...) on Elysium, chain 99901." } },
+      properties: { address: { type: "string", description: "Token contract address (0x...) on Robinhood Chain, chain 4663." } },
       required: ["address"],
     },
     annotations: { readOnlyHint: true, openWorldHint: true },
@@ -60,7 +60,7 @@ async function handle(msg) {
         protocolVersion: v,
         capabilities: { tools: { listChanged: false } },
         serverInfo: SERVER,
-        instructions: "Rentium reads live data from the Elysium network (chain 99901). Use swarm_radar to see what wallets are piling into, and scan_token before buying anything. Output is data, not financial advice.",
+        instructions: "Rentium reads live data from Robinhood Chain (chain 4663). Use swarm_radar to see what wallets are piling into, and scan_token before buying anything. Output is data, not financial advice.",
       });
     }
     case "ping":
