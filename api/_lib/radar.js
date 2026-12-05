@@ -39,17 +39,20 @@ async function compute(minutes, minWallets, limit) {
   const blocks = Math.ceil((minutes * 60) / clock.v);
   const to = clock.head;
   const from = Math.max(0, to - blocks);
-  const budget = { calls: 400 };
-  const chunk = 2500;
+  const budget = { calls: 600 };
+  // small block ranges keep each response around a megabyte: big log responses stall on some networks
+  const chunk = 600;
+  const timing = {};
+  const timed = (k, p) => { const t0 = Date.now(); return p.then((v) => { timing[k] = Date.now() - t0; return v; }); };
 
   const [v23, v4Swaps, pmOut, pmIn, price] = await Promise.all([
-    getLogs({ topics: [[TOPIC.swapV3, TOPIC.swapV2]] }, from, to, chunk, budget),
-    getLogs({ address: POOL_MANAGER, topics: [TOPIC.swapV4] }, from, to, chunk, budget),
-    getLogs({ topics: [TOPIC.transfer, PM_TOPIC] }, from, to, chunk, budget),
-    getLogs({ topics: [TOPIC.transfer, null, PM_TOPIC] }, from, to, chunk, budget),
+    timed("v23", getLogs({ topics: [[TOPIC.swapV3, TOPIC.swapV2]] }, from, to, chunk, budget)),
+    timed("v4", getLogs({ address: POOL_MANAGER, topics: [TOPIC.swapV4] }, from, to, chunk, budget)),
+    timed("pmOut", getLogs({ topics: [TOPIC.transfer, PM_TOPIC] }, from, to, chunk, budget)),
+    timed("pmIn", getLogs({ topics: [TOPIC.transfer, null, PM_TOPIC] }, from, to, chunk, budget)),
     ethPriceUsd(),
   ]);
-  const pools = await poolTokens([...new Set(v23.map((l) => l.address))]);
+  const pools = await timed("pools", poolTokens([...new Set(v23.map((l) => l.address))]));
 
   const tokens = new Map();
   const third = from + Math.floor((to - from) * (2 / 3));
@@ -196,5 +199,6 @@ async function compute(minutes, minWallets, limit) {
     totals: { swaps, activeTokens: ranked.length, swarms: ranked.filter((r) => r.isSwarm).length },
     tokens: top,
     generatedAt: new Date().toISOString(),
+    timing,
   };
 }

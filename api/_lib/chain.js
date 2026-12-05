@@ -55,7 +55,7 @@ const isRateLimited = (err) => !!err && (err.code === 429 || err.code === -32017
 export const isTooBig = (err) => !!err && /exceeds limit|query spans|too many|range|-32005/i.test(`${err.message || ""} ${err.code}`) && !/Too Many Requests/i.test(err.message || "");
 
 // The public RPC answers fast but rate-limits bursts: keep a few requests in flight at most.
-const MAX_INFLIGHT = RPC_KEY ? 12 : 3;
+const MAX_INFLIGHT = RPC_KEY ? 12 : 6;
 let inflight = 0;
 const waiting = [];
 async function slot() {
@@ -78,7 +78,7 @@ async function postNow(body) {
   for (let attempt = 0; ; attempt++) {
     let res;
     try {
-      res = await fetch(RPC_URL, { method: "POST", headers, body: JSON.stringify(body), signal: AbortSignal.timeout(20_000) });
+      res = await fetch(RPC_URL, { method: "POST", headers, body: JSON.stringify(body), signal: AbortSignal.timeout(12_000) });
     } catch (e) {
       if (attempt < 2) { await sleep(400); continue; }
       throw Object.assign(new Error("RPC request timed out"), { code: -32000 });
