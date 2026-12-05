@@ -15,7 +15,7 @@ const TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        minutes: { type: "number", description: "Look-back window in minutes (1-60). Default 15.", minimum: 1, maximum: 60 },
+        minutes: { type: "number", description: "Look-back window in minutes (1-30). Default 15.", minimum: 1, maximum: 30 },
         minWallets: { type: "number", description: "Unique buyers needed to flag a swarm. Default 8.", minimum: 2 },
         limit: { type: "number", description: "Max tokens returned (1-50). Default 10.", minimum: 1, maximum: 50 },
       },

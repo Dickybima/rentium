@@ -8,6 +8,8 @@ import {
 
 const WINDOW = 10_000_000; // widest block span the node accepts for a log query
 const padTopic = (a) => "0x" + a.slice(2).padStart(64, "0");
+/** Resolve to `fallback` if `p` takes longer than `ms`: a scan must finish inside the function's time limit. */
+const within = (p, ms, fallback) => Promise.race([p, new Promise((r) => setTimeout(() => r(fallback), ms))]);
 
 const EIP1967_IMPL = "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc";
 const EIP1967_BEACON = "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50";
@@ -65,9 +67,10 @@ async function firstMintBlock(token, head) {
 /** Transfer logs: the whole history when it fits a sensible budget, else the first and latest stretches. */
 async function transferSample(token, head, span = 150000) {
   const filter = { address: token, topics: [TOPIC.transfer] };
-  const born = (await firstMintBlock(token, head)) ?? Math.max(0, head - WINDOW);
+  const born = (await within(firstMintBlock(token, head).catch(() => null), 10_000, null)) ?? Math.max(0, head - WINDOW);
   try {
-    const logs = await getLogs(filter, born, head, WINDOW, { calls: 40 });
+    const logs = await within(getLogs(filter, born, head, WINDOW, { calls: 40 }), 12_000, null);
+    if (!logs) throw new Error("history too large");
     return { logs, firstBlock: born, complete: true };
   } catch {
     // too many logs: halve the range, keeping the half nearest the edge we care about
@@ -80,7 +83,7 @@ async function transferSample(token, head, span = 150000) {
         return late ? range(m + 1, b, late, depth + 1) : range(a, m, late, depth + 1);
       }
     }
-    const [early, late] = await Promise.all([range(born, Math.min(head, born + span), false), range(Math.max(born, head - span), head, true)]);
+    const [early, late] = await within(Promise.all([range(born, Math.min(head, born + span), false), range(Math.max(born, head - span), head, true)]), 12_000, [[], []]);
     return { logs: [...early, ...late], firstBlock: born, complete: false };
   }
 }
@@ -94,7 +97,7 @@ async function v4Pools(token, head, floor, price, pmBalance) {
     const [c0, c1] = BigInt(b) < BigInt(token) ? [b, token] : [token, b];
     return wholeChain({ address: POOL_MANAGER, topics: [TOPIC.initV4, null, padTopic(c0), padTopic(c1)] }, head, floor);
   }));
-  const found = await Promise.race([search, new Promise((r) => setTimeout(() => r(null), 15_000))]);
+  const found = await within(search, 10_000, null);
   if (!found) return [{ pool: POOL_MANAGER, version: "v4", pools: null, pairedWith: "?", pairedToken: null, pairedAmount: null, liquidityEth: null }];
   const keys = found.flatMap((f) => f.logs).map((l) => ({ id: l.topics[1], c0: topicAddr(l.topics[2]), c1: topicAddr(l.topics[3]) }));
   if (!keys.length) return [];

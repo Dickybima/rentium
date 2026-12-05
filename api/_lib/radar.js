@@ -11,7 +11,7 @@ const abs = (v) => (v < 0n ? -v : v);
 
 /**
  * @param {object} opts
- * @param {number} opts.minutes  look-back window (1–60)
+ * @param {number} opts.minutes  look-back window (1–30)
  * @param {number} opts.minWallets  unique buyers needed to flag a swarm
  * @param {number} opts.limit  how many tokens to return
  */
@@ -19,7 +19,7 @@ const abs = (v) => (v < 0n ? -v : v);
 // the API all poll, and the public RPC rate-limits bursts.
 const memo = new Map();
 export async function swarmRadar({ minutes = 15, minWallets = 8, limit = 15 } = {}) {
-  minutes = Math.min(60, Math.max(1, Number(minutes) || 15));
+  minutes = Math.min(30, Math.max(1, Number(minutes) || 15));
   minWallets = Math.max(2, Number(minWallets) || 8);
   limit = Math.min(50, Math.max(1, Number(limit) || 15));
   const key = `${minutes}:${minWallets}`;

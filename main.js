@@ -591,7 +591,7 @@
 
     function radarReply(r) {
       const list = r.tokens.slice(0, 5);
-      if (!list.length) return `<p>No DEX buys in the last ${r.window.minutes} minutes. Try a longer window, like "last 60 minutes".</p>`;
+      if (!list.length) return `<p>No DEX buys in the last ${r.window.minutes} minutes. Try a longer window, like "last 30 minutes".</p>`;
       return `<p>In the last <b>${r.window.minutes} minutes</b> I saw <b>${fmt(r.totals.swaps)}</b> swaps across <b>${fmt(r.totals.activeTokens)}</b> tokens, with <b>${r.totals.swarms}</b> flagged as a swarm. Top by distinct buyers:</p>
         <ol class="rep__radar">${list.map((t) => `<li><button type="button" class="linkish" data-ask="${esc(t.token)}">${esc(t.symbol)}</button>
           <span>${t.uniqueBuyers} wallets · ${Math.round(t.buyRatio * 100)}% buys · score ${t.swarmScore}</span>${t.isSwarm ? '<em>SWARM</em>' : ""}</li>`).join("")}</ol>
@@ -616,7 +616,7 @@
         } else if (/0x[0-9a-f]+/i.test(text)) {
           bubble("bot", "<p>That address looks incomplete. A contract address is 0x followed by 40 characters.</p>");
         } else if (/swarm|radar|buy|trend|hot|pump|moving|top|minute|min\b/i.test(text)) {
-          const m = Number((text.match(/(5|15|30|60)\s*(m|min)/i) || [])[1]) || 15;
+          const m = Number((text.match(/(5|15|30)\s*(m|min)/i) || [])[1]) || 15;
           const t = typing("Reading the latest swaps…");
           try { const r = await api(`/api/radar?minutes=${m}&minWallets=8&limit=5`); t.remove(); bubble("bot", radarReply(r)); }
           catch (e) { t.remove(); bubble("bot", `<p>The radar is unavailable right now (${esc(e.message)}). Try again in a moment.</p>`); }
